@@ -57,3 +57,8 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+
+le button renitialise dans le mobile doit etre a cote de l'icone filtre parce que la le taille de card qui contient la recherche et tout ca s'agrandi et c'est moche
+
+et le modle aussi il ne s'affiche plus pour la creation et modification

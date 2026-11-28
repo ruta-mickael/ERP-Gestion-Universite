@@ -14,9 +14,9 @@ export interface HlmSidebarConfig {
 
 const defaultConfig: HlmSidebarConfig = {
   defaultOpen: true,
-  sidebarWidth: '16rem',
+  sidebarWidth: '15.5rem',
   sidebarWidthMobile: '18rem',
-  sidebarWidthIcon: '4.5rem',
+  sidebarWidthIcon: '3.5rem',
   sidebarCookieName: 'sidebar_state',
   sidebarCookieMaxAge: 60 * 60 * 24 * 7, // 7 days in seconds
   sidebarKeyboardShortcut: 'b',

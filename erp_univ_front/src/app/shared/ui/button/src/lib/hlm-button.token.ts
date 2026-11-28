@@ -8,7 +8,7 @@ export interface BrnButtonConfig {
 
 const defaultConfig: BrnButtonConfig = {
   variant: 'default',
-  size: 'default',
+  size: 'sm',
 };
 
 const BrnButtonConfigToken = new InjectionToken<BrnButtonConfig>('BrnButtonConfig');

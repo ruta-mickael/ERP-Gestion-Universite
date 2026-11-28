@@ -1,0 +1,249 @@
+<!-- ======================================================== -->
+<!-- MODALE FORMULAIRE CRUD : Établissement (Nova Style)      -->
+<!-- ======================================================== -->
+<div class="flex flex-col max-h-[82vh]">
+
+  <!-- En-tête Dialog fixe -->
+  <div hlmDialogHeader class="shrink-0 space-y-1 border-b border-border pb-4">
+    <h3 hlmDialogTitle class="text-lg font-semibold tracking-tight text-foreground">
+      {{ isEdition ? 'Modifier l\'établissement' : 'Nouvel établissement' }}
+    </h3>
+    <p hlmDialogDescription class="text-xs text-muted-foreground">
+      {{ isEdition ? 'Mettez à jour les informations institutionnelles et administratives' : 'Renseignez les données pour référencer une nouvelle composante universitaire' }}
+    </p>
+  </div>
+
+  <!-- Formulaire Réactif (corps scrollable + footer fixe) -->
+  <form [formGroup]="form" (ngSubmit)="soumettre()" class="flex flex-col flex-1 min-h-0">
+
+    <!-- Corps scrollable -->
+    <div class="flex-1 min-h-0 overflow-y-auto py-4 pr-1 space-y-4">
+
+      <!-- Message d'erreur éventuel -->
+      @if (messageErreur()) {
+        <div class="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-xs font-medium text-destructive">
+          {{ messageErreur() }}
+        </div>
+      }
+
+    <!-- Bloc 1 : Identification institutionnelle -->
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div class="sm:col-span-2 space-y-1">
+        <label class="block text-xs font-medium text-foreground">
+          Nom officiel <span class="text-destructive">*</span>
+        </label>
+        <input
+          hlmInput
+          type="text"
+          formControlName="nom"
+          placeholder="Ex: Faculté des Sciences & Technologies"
+        />
+        @if (form.get('nom')?.invalid && form.get('nom')?.touched) {
+          <span class="text-[11px] text-destructive">Le nom officiel est requis (max 100 car.).</span>
+        }
+      </div>
+
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-foreground">Sigle / Acronyme</label>
+        <input
+          hlmInput
+          type="text"
+          formControlName="sigle"
+          placeholder="Ex: FST"
+        />
+      </div>
+    </div>
+
+    <!-- Bloc 2 : Typologie & Direction -->
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-foreground">Type de structure <span class="text-destructive">*</span></label>
+        <hlm-select formControlName="type" placeholder="Type de structure">
+          <hlm-select-trigger class="w-full">
+            <hlm-select-value />
+          </hlm-select-trigger>
+          <hlm-select-content *hlmSelectPortal>
+            <hlm-select-group>
+              <hlm-select-item value="Université Centrale">Université Centrale</hlm-select-item>
+              <hlm-select-item value="Faculté">Faculté</hlm-select-item>
+              <hlm-select-item value="Institut Supérieur">Institut Supérieur</hlm-select-item>
+              <hlm-select-item value="École Doctorale">École Doctorale</hlm-select-item>
+              <hlm-select-item value="Campus Régional">Campus Régional</hlm-select-item>
+            </hlm-select-group>
+          </hlm-select-content>
+        </hlm-select>
+      </div>
+
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-foreground">Responsable / Doyen</label>
+        <input
+          hlmInput
+          type="text"
+          formControlName="responsableNom"
+          placeholder="Ex: Pr. Hery ANDRIANARISOA"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-foreground">Titre officiel</label>
+        <input
+          hlmInput
+          type="text"
+          formControlName="responsableTitre"
+          placeholder="Ex: Doyen de Faculté"
+        />
+      </div>
+    </div>
+
+    <!-- Bloc 3 : Localisation -->
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-foreground">Adresse <span class="text-destructive">*</span></label>
+        <input
+          hlmInput
+          type="text"
+          formControlName="adresse"
+          placeholder="Ex: Campus Ambohitsaina"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-foreground">Ville <span class="text-destructive">*</span></label>
+        <input
+          hlmInput
+          type="text"
+          formControlName="ville"
+          placeholder="Ex: Antananarivo"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-foreground">Code Postal & Pays <span class="text-destructive">*</span></label>
+        <div class="flex gap-2">
+          <input
+            hlmInput
+            type="text"
+            formControlName="codePostal"
+            placeholder="101"
+            class="w-20 shrink-0"
+          />
+          <input
+            hlmInput
+            type="text"
+            formControlName="pays"
+            placeholder="Madagascar"
+            class="flex-1 min-w-0"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Bloc 4 : Coordonnées numériques & Contact -->
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-foreground">Téléphone <span class="text-destructive">*</span></label>
+        <input
+          hlmInput
+          type="tel"
+          formControlName="telephone"
+          placeholder="+261 34 00 000 00"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-foreground">Email institutionnel <span class="text-destructive">*</span></label>
+        <input
+          hlmInput
+          type="email"
+          formControlName="email"
+          placeholder="contact@fst.univ.mg"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-foreground">Site Web officiel</label>
+        <input
+          hlmInput
+          type="url"
+          formControlName="siteWeb"
+          placeholder="https://fst.univ.mg"
+        />
+      </div>
+    </div>
+
+    <!-- Bloc 5 : Statut & Capacité -->
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-foreground">Statut administratif</label>
+        <hlm-select formControlName="statut" placeholder="Statut administratif">
+          <hlm-select-trigger class="w-full">
+            <hlm-select-value />
+          </hlm-select-trigger>
+          <hlm-select-content *hlmSelectPortal>
+            <hlm-select-group>
+              <hlm-select-item value="actif">Actif (Ouvert aux inscriptions)</hlm-select-item>
+              <hlm-select-item value="suspendu">Suspendu (Inscriptions gelées)</hlm-select-item>
+              <hlm-select-item value="inactif">Inactif (Fermé temporairement)</hlm-select-item>
+            </hlm-select-group>
+          </hlm-select-content>
+        </hlm-select>
+      </div>
+
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-foreground">Capacité d'accueil maximale</label>
+        <input
+          hlmInput
+          type="number"
+          formControlName="capaciteAccueil"
+          placeholder="1500"
+        />
+      </div>
+    </div>
+
+    <!-- Bloc 6 : Description -->
+    <div class="space-y-1">
+      <label class="block text-xs font-medium text-foreground">Description académique & missions</label>
+      <textarea
+        hlmTextarea
+        formControlName="description"
+        rows="2"
+        placeholder="Présentation des facultés, départements rattachés..."
+        class="w-full resize-none"
+      ></textarea>
+    </div>
+
+    </div>
+
+    <!-- Pied de page & Actions fixes en bas de la modale -->
+    <div hlmDialogFooter class="shrink-0 flex items-center justify-end gap-2 border-t border-border pt-4">
+      <button
+        hlmBtn
+        variant="outline"
+        size="sm"
+        type="button"
+        (click)="fermer()"
+        [disabled]="isSubmitting()"
+      >
+        Annuler
+      </button>
+
+      <button
+        hlmBtn
+        variant="default"
+        size="sm"
+        type="submit"
+        [disabled]="isSubmitting()"
+        class="gap-1.5 font-medium"
+      >
+        @if (isSubmitting()) {
+          <ng-icon name="lucideLoader2" class="animate-spin" size="0.95rem" />
+          <span>Enregistrement...</span>
+        } @else {
+          <span>{{ isEdition ? 'Enregistrer les modifications' : 'Créer l\'établissement' }}</span>
+        }
+      </button>
+    </div>
+
+  </form>
+
+</div>
