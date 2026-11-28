@@ -1,0 +1,123 @@
+<div class="space-y-5">
+
+  <!-- En-tête Profil -->
+  <div hlmDialogHeader class="pb-1">
+    <div class="flex items-center gap-3.5">
+      <div
+        class="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#EFF6FF] text-[#172554] font-bold text-base border border-[#DBEAFE]"
+      >
+        {{ initiales() }}
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h3 hlmDialogTitle class="text-lg font-semibold tracking-tight text-foreground leading-snug">
+            {{ prof?.nom }} {{ prof?.prenom }}
+          </h3>
+          <span hlmBadge variant="info" class="font-mono text-[11px]">
+            {{ prof?.matricule }}
+          </span>
+          @if (prof?.typeContrat === 'titulaire') {
+            <span hlmBadge variant="success" class="text-[11px]">Titulaire</span>
+          } @else {
+            <span hlmBadge variant="warning" class="text-[11px]">Vacataire</span>
+          }
+        </div>
+        <p hlmDialogDescription class="text-xs text-muted-foreground mt-0.5">
+          Enseignant référencé • Né(e) à {{ prof?.lieuNaissance }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <hlm-separator />
+
+  <!-- Informations structurées -->
+  <div class="space-y-4 text-xs">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <!-- État civil -->
+      <div class="rounded-lg border border-border bg-muted/20 p-3.5 space-y-2.5">
+        <span class="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block">
+          État civil
+        </span>
+
+        <div class="flex items-center justify-between gap-2">
+          <span class="flex items-center gap-1.5 text-muted-foreground">
+            <ng-icon name="lucideCreditCard" size="0.85rem" />
+            <span>CIN</span>
+          </span>
+          <span class="font-mono font-semibold text-foreground">{{ prof?.numeroCin }}</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <span class="flex items-center gap-1.5 text-muted-foreground">
+            <ng-icon name="lucideCalendar" size="0.85rem" />
+            <span>Naissance</span>
+          </span>
+          <span class="font-medium text-foreground">
+            {{ prof?.dateNaissance | date:'dd/MM/yyyy' }}
+            @if (age() !== null) {
+              <span class="text-muted-foreground">({{ age() }} ans)</span>
+            }
+          </span>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <span class="flex items-center gap-1.5 text-muted-foreground">
+            <ng-icon name="lucideMapPin" size="0.85rem" />
+            <span>Lieu</span>
+          </span>
+          <span class="font-medium text-foreground">{{ prof?.lieuNaissance }}</span>
+        </div>
+      </div>
+
+      <!-- Coordonnées -->
+      <div class="rounded-lg border border-border bg-muted/20 p-3.5 space-y-2.5">
+        <span class="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block">
+          Coordonnées
+        </span>
+
+        <div class="flex items-center justify-between gap-2">
+          <span class="flex items-center gap-1.5 text-muted-foreground">
+            <ng-icon name="lucidePhone" size="0.85rem" />
+            <span>Téléphone</span>
+          </span>
+          <a [href]="'tel:' + prof?.numeroTelephone" class="font-medium text-foreground hover:text-primary">
+            {{ prof?.numeroTelephone }}
+          </a>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <span class="flex items-center gap-1.5 text-muted-foreground">
+            <ng-icon name="lucideMail" size="0.85rem" />
+            <span>Email</span>
+          </span>
+          @if (prof?.email) {
+            <a [href]="'mailto:' + prof?.email" class="font-mono text-primary hover:underline truncate max-w-[170px]">
+              {{ prof?.email }}
+            </a>
+          } @else {
+            <span hlmBadge variant="warning" class="text-[10px]">Non renseigné</span>
+          }
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-border/60">
+          <span class="flex items-center gap-1.5 text-muted-foreground">
+            <ng-icon name="lucideClock" size="0.85rem" />
+            <span>Mis à jour</span>
+          </span>
+          <span class="text-muted-foreground">{{ prof?.dateModification | date:'dd/MM/yyyy' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hlm-separator />
+
+  <!-- Pied de page -->
+  <div hlmDialogFooter class="flex items-center justify-end">
+    <button hlmBtn variant="outline" size="sm" type="button" (click)="fermer()">
+      Fermer
+    </button>
+  </div>
+
+</div>

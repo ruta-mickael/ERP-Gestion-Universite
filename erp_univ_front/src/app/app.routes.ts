@@ -18,6 +18,14 @@ export const routes: Routes = [
           import('./features/etablissements/etablissements.routes').then(
             (m) => m.ETABLISSEMENTS_ROUTES
           )
+      },
+      {
+        path: 'professeurs',
+        data: { breadcrumb: 'Professeurs' },
+        loadChildren: () =>
+          import('./features/professeurs/professeurs.routes').then(
+            (m) => m.PROFESSEURS_ROUTES
+          )
       }
     ]
   }
