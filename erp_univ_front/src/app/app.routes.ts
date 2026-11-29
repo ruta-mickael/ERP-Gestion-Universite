@@ -42,6 +42,14 @@ export const routes: Routes = [
           import('./features/annees-academiques/annees-academiques.routes').then(
             (m) => m.ANNEES_ACADEMIQUES_ROUTES
           )
+      },
+      {
+        path: 'filieres',
+        data: { breadcrumb: 'Filières & Niveaux' },
+        loadChildren: () =>
+          import('./features/filieres/filieres.routes').then(
+            (m) => m.FILIERES_ROUTES
+          )
       }
     ]
   }
