@@ -1,0 +1,713 @@
+<div class="space-y-6 w-full max-w-full min-w-0 pb-16 sm:pb-0">
+  <!-- ======================================================== -->
+  <!-- 1. CARTES KPI                                            -->
+  <!-- ======================================================== -->
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 w-full min-w-0">
+    <!-- KPI 1 : Total Étudiants -->
+    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-muted-foreground">Total Étudiants</span>
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <ng-icon name="lucideGraduationCap" size="1.1rem" />
+        </div>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-bold tracking-tight text-foreground">
+          {{ service.kpiTotalEtudiants() }}
+        </span>
+        <span class="text-[11px] font-medium text-muted-foreground">Inscrits</span>
+      </div>
+      <div class="mt-2 text-[11px] text-muted-foreground flex items-center gap-1">
+        <ng-icon name="lucideUsers" size="0.85rem" class="text-primary" />
+        <span>Dossiers universitaires</span>
+      </div>
+    </div>
+
+    <!-- KPI 2 : Étudiants Actifs -->
+    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-muted-foreground">Étudiants Actifs</span>
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+          <ng-icon name="lucideUserCheck" size="1.1rem" />
+        </div>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-bold tracking-tight text-emerald-600">
+          {{ service.kpiActifs() }}
+        </span>
+        <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
+          {{ service.kpiTauxActifs() }}% du total
+        </span>
+      </div>
+      <div class="mt-2 text-[11px] text-muted-foreground">
+        <span>Scolarité en cours</span>
+      </div>
+    </div>
+
+    <!-- KPI 3 : Diplômés -->
+    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-muted-foreground">Diplômés</span>
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+          <ng-icon name="lucideAward" size="1.1rem" />
+        </div>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-bold tracking-tight text-foreground">
+          {{ service.kpiDiplomes() }}
+        </span>
+        <span class="text-[11px] font-medium text-muted-foreground">Lauréats</span>
+      </div>
+      <div class="mt-2 text-[11px] text-muted-foreground">
+        <span>Parcours validés</span>
+      </div>
+    </div>
+
+    <!-- KPI 4 : Dossiers avec Parents -->
+    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-muted-foreground">Dossiers avec Parents</span>
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+          <ng-icon name="lucideUsersRound" size="1.1rem" />
+        </div>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-bold tracking-tight text-foreground">
+          {{ service.kpiAvecParents() }}
+        </span>
+        <span class="text-[11px] font-medium text-muted-foreground">Renseignés</span>
+      </div>
+      <div class="mt-2 text-[11px] text-muted-foreground">
+        <span>Contacts familiaux liés</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 2. BARRE DE RECHERCHE & FILTRES STICKY                   -->
+  <!-- ======================================================== -->
+  <div class="sticky -top-4.5 z-10 bg-background/95 backdrop-blur-xs py-2 sm:my-2">
+    <div
+      class="flex items-center justify-between gap-2.5 rounded-xl border border-border bg-card p-3 sm:px-4 sm:py-3 shadow-2xs w-full min-w-0"
+    >
+      <!-- Gauche : Recherche + Bouton Filtres + Bascule Vue (lg+) -->
+      <div class="flex flex-1 items-center gap-2 min-w-0">
+        <!-- Recherche -->
+        <div class="relative flex-1 min-w-[140px] sm:max-w-60 xl:max-w-72">
+          <ng-icon
+            name="lucideSearch"
+            class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+            size="0.95rem"
+          />
+          <input
+            hlmInput
+            type="search"
+            placeholder="Nom, matricule, email..."
+            [value]="termeRecherche()"
+            (input)="onRechercheInput($event)"
+            class="w-full pl-8 text-xs focus-visible:border-[#93C5FD] focus-visible:ring-[#EFF6FF]"
+          />
+        </div>
+
+        <!-- Bouton Filtres (déplie la barre de filtres en bas) -->
+        <button
+          type="button"
+          hlmBtn
+          variant="outline"
+          (click)="basculerPanneauFiltres()"
+          [class]="
+            filtresOuverts() || nombreFiltresActifs() > 0
+              ? 'border-[#93C5FD] bg-[#EFF6FF] text-[#172554] shrink-0'
+              : 'shrink-0'
+          "
+        >
+          <ng-icon name="lucideSlidersHorizontal" size="0.9rem" />
+          <span>Filtres</span>
+          @if (nombreFiltresActifs() > 0) {
+            <span
+              class="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground"
+            >
+              {{ nombreFiltresActifs() }}
+            </span>
+          }
+          <ng-icon
+            name="lucideChevronDown"
+            size="0.85rem"
+            [class]="
+              filtresOuverts()
+                ? 'hidden sm:inline transition-transform duration-300 rotate-180'
+                : 'hidden sm:inline transition-transform duration-300 rotate-0'
+            "
+          />
+        </button>
+
+        <!-- Bascule Mode Vue (>= 1024px) - style identique à Établissements -->
+        <div
+          class="hidden lg:inline-flex h-8 items-center gap-0.5 rounded-lg border border-border p-0.5 bg-muted/40 shrink-0"
+        >
+          <button
+            type="button"
+            (click)="basculerVue('table')"
+            [class]="
+              modeVue() === 'table'
+                ? 'bg-[#EFF6FF] text-[#172554] shadow-xs shadow-[#DBEAFE] font-semibold'
+                : 'text-muted-foreground hover:text-foreground hover:bg-background/60'
+            "
+            class="h-full inline-flex items-center justify-center px-2 rounded-md transition-all"
+            title="Vue en tableau"
+          >
+            <ng-icon name="lucideList" size="1rem" />
+          </button>
+          <button
+            type="button"
+            (click)="basculerVue('cards')"
+            [class]="
+              modeVue() === 'cards'
+                ? 'bg-[#EFF6FF] text-[#172554] shadow-xs shadow-[#DBEAFE] font-semibold'
+                : 'text-muted-foreground hover:text-foreground hover:bg-background/60'
+            "
+            class="h-full inline-flex items-center justify-center px-2 rounded-md transition-all"
+            title="Vue en grille"
+          >
+            <ng-icon name="lucideLayoutGrid" size="1rem" />
+          </button>
+        </div>
+      </div>
+
+      <!-- Droite : Reset Icône + Nouvel étudiant -->
+      <div class="flex items-center gap-2 shrink-0">
+        @if (aDesFiltresActifs()) {
+          <button
+            type="button"
+            hlmBtn
+            variant="ghost"
+            size="icon-sm"
+            (click)="reinitialiserFiltres()"
+            title="Réinitialiser les filtres"
+            class="shrink-0 text-muted-foreground hover:text-foreground"
+          >
+            <ng-icon name="lucideRotateCcw" size="0.95rem" />
+          </button>
+        }
+
+        <a routerLink="/etudiants/nouveau" hlmBtn class="hidden sm:inline-flex shrink-0">
+          <ng-icon name="lucidePlus" size="0.95rem" />
+          <span>Nouvel étudiant</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Barre dépliable des filtres (Selects avec transition fluide) -->
+    <div
+      class="grid transition-all duration-300 ease-in-out"
+      [class]="
+        filtresOuverts()
+          ? 'grid-rows-[1fr] opacity-100 mt-2'
+          : 'grid-rows-[0fr] opacity-0 mt-0 pointer-events-none'
+      "
+      [attr.aria-hidden]="!filtresOuverts()"
+      [attr.inert]="!filtresOuverts() ? '' : null"
+    >
+      <div class="overflow-hidden">
+        <div
+          class="rounded-xl border border-border bg-card p-3 sm:px-4 sm:py-3 shadow-2xs w-full"
+        >
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <!-- Filtre Filière -->
+          <div class="space-y-1">
+            <label class="text-[11px] font-semibold text-muted-foreground">Filière</label>
+            <hlm-select
+              [value]="filtreFiliere()"
+              (valueChange)="definirFiliere($event)"
+              class="w-full"
+            >
+              <hlm-select-trigger class="w-full h-8 text-xs">
+                <hlm-select-value>
+                  {{ filtreFiliere() === 'toutes' ? 'Toutes les filières' : filtreFiliere() }}
+                </hlm-select-value>
+              </hlm-select-trigger>
+              <hlm-select-content *hlmSelectPortal>
+                <hlm-select-item value="toutes">Toutes les filières</hlm-select-item>
+                @for (filiere of service.filieresDisponibles(); track filiere) {
+                  <hlm-select-item [value]="filiere">{{ filiere }}</hlm-select-item>
+                }
+              </hlm-select-content>
+            </hlm-select>
+          </div>
+
+          <!-- Filtre Niveau -->
+          <div class="space-y-1">
+            <label class="text-[11px] font-semibold text-muted-foreground">Niveau</label>
+            <hlm-select
+              [value]="filtreNiveau()"
+              (valueChange)="definirNiveau($event)"
+              class="w-full"
+            >
+              <hlm-select-trigger class="w-full h-8 text-xs">
+                <hlm-select-value>
+                  {{ filtreNiveau() === 'tous' ? 'Tous les niveaux' : filtreNiveau() }}
+                </hlm-select-value>
+              </hlm-select-trigger>
+              <hlm-select-content *hlmSelectPortal>
+                <hlm-select-item value="tous">Tous les niveaux</hlm-select-item>
+                @for (niveau of service.niveauxDisponibles(); track niveau) {
+                  <hlm-select-item [value]="niveau">{{ niveau }}</hlm-select-item>
+                }
+              </hlm-select-content>
+            </hlm-select>
+          </div>
+
+          <!-- Filtre Frais de scolarité -->
+          <div class="space-y-1">
+            <label class="text-[11px] font-semibold text-muted-foreground">
+              Frais de scolarité
+            </label>
+            <hlm-select
+              [value]="filtreScolarite()"
+              (valueChange)="definirScolarite($event)"
+              class="w-full"
+            >
+              <hlm-select-trigger class="w-full h-8 text-xs">
+                <hlm-select-value>
+                  {{ libelleFiltreScolarite(filtreScolarite()) }}
+                </hlm-select-value>
+              </hlm-select-trigger>
+              <hlm-select-content *hlmSelectPortal>
+                @for (item of scolariteFiltres; track item.valeur) {
+                  <hlm-select-item [value]="item.valeur">{{ item.label }}</hlm-select-item>
+                }
+              </hlm-select-content>
+            </hlm-select>
+          </div>
+
+          <!-- Filtre Statut -->
+          <div class="space-y-1">
+            <label class="text-[11px] font-semibold text-muted-foreground">Statut</label>
+            <hlm-select
+              [value]="filtreStatut()"
+              (valueChange)="definirStatut($event)"
+              class="w-full"
+            >
+              <hlm-select-trigger class="w-full h-8 text-xs">
+                <hlm-select-value>
+                  {{ libelleFiltreStatut(filtreStatut()) }}
+                </hlm-select-value>
+              </hlm-select-trigger>
+              <hlm-select-content *hlmSelectPortal>
+                @for (item of statutsFiltres; track item.valeur) {
+                  <hlm-select-item [value]="item.valeur">{{ item.label }}</hlm-select-item>
+                }
+              </hlm-select-content>
+            </hlm-select>
+          </div>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 3. CONTENU PRINCIPAL (Chargement / Vide / Table / Grille)-->
+  <!-- ======================================================== -->
+  @if (service.isLoading()) {
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 mt-4">
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <div class="rounded-xl border border-border bg-card p-5 space-y-3">
+          <div class="flex items-center gap-3">
+            <hlm-skeleton class="h-10 w-10 rounded-full" />
+            <div class="space-y-2 flex-1">
+              <hlm-skeleton class="h-4 w-2/3" />
+              <hlm-skeleton class="h-3 w-1/3" />
+            </div>
+          </div>
+          <hlm-skeleton class="h-3 w-full" />
+          <hlm-skeleton class="h-3 w-4/5" />
+        </div>
+      }
+    </div>
+  } @else if (service.etudiants().length === 0) {
+    <div
+      class="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/50 px-6 py-14 text-center mt-4"
+    >
+      <div
+        class="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground"
+      >
+        <ng-icon name="lucideGraduationCap" size="1.5rem" />
+      </div>
+      <h3 class="mt-3 text-sm font-semibold text-foreground">Aucun étudiant trouvé</h3>
+      <p class="mt-1 max-w-sm text-xs text-muted-foreground">
+        @if (aDesFiltresActifs()) {
+          Aucun dossier ne correspond aux critères de recherche ou aux filtres sélectionnés.
+        } @else {
+          Commencez par inscrire un premier étudiant dans le système.
+        }
+      </p>
+      @if (aDesFiltresActifs()) {
+        <button
+          type="button"
+          hlmBtn
+          variant="outline"
+          class="mt-4"
+          (click)="reinitialiserFiltres()"
+        >
+          <ng-icon name="lucideRotateCcw" size="0.9rem" />
+          Réinitialiser les filtres
+        </button>
+      } @else {
+        <a routerLink="/etudiants/nouveau" hlmBtn class="mt-4">
+          <ng-icon name="lucidePlus" size="0.9rem" />
+          Nouvel étudiant
+        </a>
+      }
+    </div>
+  } @else if (vueEffective() === 'table') {
+    <!-- VUE TABLEAU DESKTOP (5 colonnes calibrées) -->
+    <div class="rounded-xl border border-border bg-card shadow-2xs overflow-hidden mt-4">
+      <div class="overflow-x-auto">
+        <table hlmTable class="w-full">
+          <thead hlmTHead>
+            <tr hlmTableRow class="bg-muted/40 hover:bg-muted/40">
+              <th hlmTh class="w-[26%]">Étudiant</th>
+              <th hlmTh class="w-[22%]">Matricule & Filière</th>
+              <th hlmTh class="w-[24%]">Contact</th>
+              <th hlmTh class="w-[14%]">Scolarité & Parents</th>
+              <th hlmTh class="w-[14%] text-right">Statut & Actions</th>
+            </tr>
+          </thead>
+          <tbody hlmTBody>
+            @for (etudiant of service.etudiants(); track etudiant.id) {
+              <tr
+                hlmTableRow
+                class="cursor-pointer transition-colors"
+                (click)="ouvrirDetail(etudiant)"
+              >
+                <!-- Col 1 : Étudiant -->
+                <td hlmTd>
+                  <div class="flex items-center gap-3 min-w-0">
+                    <div
+                      class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary"
+                    >
+                      {{ initiales(etudiant) }}
+                    </div>
+                    <div class="min-w-0">
+                      <p class="truncate text-sm font-semibold text-foreground">
+                        {{ etudiant.nom }} {{ etudiant.prenom ?? '' }}
+                      </p>
+                      <p class="truncate text-xs text-muted-foreground">
+                        Né(e) le {{ etudiant.dateNaissance | date: 'dd/MM/yyyy' }} à
+                        {{ etudiant.lieuNaissance }}
+                      </p>
+                    </div>
+                  </div>
+                </td>
+
+                <!-- Col 2 : Matricule & Filière -->
+                <td hlmTd>
+                  <div class="space-y-1">
+                    <span
+                      class="inline-flex items-center rounded-md bg-muted px-2 py-0.5 font-mono text-[11px] font-semibold text-foreground"
+                    >
+                      {{ etudiant.matricule }}
+                    </span>
+                    <p class="text-xs text-muted-foreground truncate">
+                      {{ etudiant.filiere || 'Tronc commun' }}
+                      @if (etudiant.niveau) {
+                        <span>· {{ etudiant.niveau }}</span>
+                      }
+                    </p>
+                  </div>
+                </td>
+
+                <!-- Col 3 : Contact -->
+                <td hlmTd>
+                  <div class="space-y-1 text-xs">
+                    <div class="flex items-center gap-1.5 text-foreground truncate">
+                      <ng-icon
+                        name="lucideMail"
+                        size="0.85rem"
+                        class="shrink-0 text-muted-foreground"
+                      />
+                      <span class="truncate">{{ etudiant.email }}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-muted-foreground">
+                      <ng-icon name="lucidePhone" size="0.85rem" class="shrink-0" />
+                      <span>{{ etudiant.numeroTelephone }}</span>
+                    </div>
+                  </div>
+                </td>
+
+                <!-- Col 4 : Scolarité & Parents -->
+                <td hlmTd>
+                  <div class="flex flex-col items-start gap-1">
+                    @if (etudiant.statutScolarite === 'IMPAYE') {
+                      <span
+                        hlmBadge
+                        variant="outline"
+                        class="border-rose-200 bg-rose-50 text-rose-700 text-[10px]"
+                      >
+                        Frais impayés
+                      </span>
+                    } @else {
+                      <span
+                        hlmBadge
+                        variant="outline"
+                        class="border-emerald-200 bg-emerald-50/70 text-emerald-700 text-[10px]"
+                      >
+                        À jour
+                      </span>
+                    }
+                    <span class="text-[11px] text-muted-foreground">
+                      {{ etudiant.parents.length }} parent{{ etudiant.parents.length > 1 ? 's' : '' }}
+                    </span>
+                  </div>
+                </td>
+
+                <!-- Col 5 : Statut & Actions -->
+                <td hlmTd class="text-right" (click)="$event.stopPropagation()">
+                  <div class="inline-flex items-center justify-end gap-2">
+                    <span
+                      hlmBadge
+                      variant="outline"
+                      [class]="classeBadgeStatut(etudiant.statut) + ' text-[11px] font-medium'"
+                    >
+                      {{ libelleStatut(etudiant.statut) }}
+                    </span>
+
+                    <brn-popover sideOffset="6" align="end">
+                      <button
+                        brnPopoverTrigger
+                        type="button"
+                        hlmBtn
+                        variant="ghost"
+                        size="icon-sm"
+                        title="Actions"
+                      >
+                        <ng-icon name="lucideMoreHorizontal" size="1rem" />
+                      </button>
+                      <div
+                        *brnPopoverContent="let ctx"
+                        class="z-50 w-44 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg"
+                      >
+                        <button
+                          type="button"
+                          (click)="ctx.close(); ouvrirDetail(etudiant)"
+                          class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
+                        >
+                          <ng-icon name="lucideEye" size="0.9rem" class="text-muted-foreground" />
+                          <span>Voir le dossier</span>
+                        </button>
+                        <button
+                          type="button"
+                          (click)="ctx.close(); ouvrirModification(etudiant)"
+                          class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
+                        >
+                          <ng-icon
+                            name="lucidePencil"
+                            size="0.9rem"
+                            class="text-muted-foreground"
+                          />
+                          <span>Modifier</span>
+                        </button>
+                        <div class="my-1 h-px bg-border"></div>
+                        <button
+                          type="button"
+                          (click)="ctx.close(); ouvrirSuppression(etudiant)"
+                          class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-destructive hover:bg-destructive/10"
+                        >
+                          <ng-icon name="lucideTrash2" size="0.9rem" />
+                          <span>Supprimer</span>
+                        </button>
+                      </div>
+                    </brn-popover>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  } @else {
+    <!-- VUE GRILLE / CARTES -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 mt-4">
+      @for (etudiant of service.etudiants(); track etudiant.id) {
+        <div
+          hlmCard
+          class="group flex flex-col justify-between rounded-xl border border-border bg-card p-5 shadow-2xs transition-all hover:border-primary/40 hover:shadow-sm cursor-pointer"
+          (click)="ouvrirDetail(etudiant)"
+        >
+          <div>
+            <!-- En-tête carte -->
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div
+                  class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary"
+                >
+                  {{ initiales(etudiant) }}
+                </div>
+                <div class="min-w-0">
+                  <h3
+                    class="truncate text-sm font-semibold text-foreground group-hover:text-primary transition-colors"
+                  >
+                    {{ etudiant.nom }} {{ etudiant.prenom ?? '' }}
+                  </h3>
+                  <p class="mt-0.5 font-mono text-[11px] font-medium text-muted-foreground">
+                    {{ etudiant.matricule }}
+                  </p>
+                </div>
+              </div>
+
+              <span
+                hlmBadge
+                variant="outline"
+                [class]="classeBadgeStatut(etudiant.statut) + ' shrink-0 text-[11px] font-medium'"
+              >
+                {{ libelleStatut(etudiant.statut) }}
+              </span>
+            </div>
+
+            <!-- Détails -->
+            <div class="mt-4 space-y-2 text-xs text-muted-foreground">
+              <div class="flex items-center justify-between rounded-lg bg-muted/40 px-2.5 py-1.5">
+                <span class="font-medium text-foreground truncate">
+                  {{ etudiant.filiere || 'Tronc commun' }}
+                </span>
+                @if (etudiant.niveau) {
+                  <span class="shrink-0 font-semibold text-primary">{{ etudiant.niveau }}</span>
+                }
+              </div>
+
+              <div class="flex items-center gap-2 truncate">
+                <ng-icon name="lucideMail" size="0.85rem" class="shrink-0" />
+                <span class="truncate">{{ etudiant.email }}</span>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <ng-icon name="lucidePhone" size="0.85rem" class="shrink-0" />
+                <span>{{ etudiant.numeroTelephone }}</span>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-0.5">
+                <span class="flex items-center gap-1.5">
+                  <ng-icon name="lucideUsersRound" size="0.85rem" class="shrink-0" />
+                  <span>
+                    {{ etudiant.parents.length }} parent{{ etudiant.parents.length > 1 ? 's' : '' }}
+                  </span>
+                </span>
+                @if (etudiant.statutScolarite === 'IMPAYE') {
+                  <span
+                    hlmBadge
+                    variant="outline"
+                    class="border-rose-200 bg-rose-50 text-rose-700 text-[10px]"
+                  >
+                    Frais impayés
+                  </span>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Pied de carte -->
+          <div
+            class="mt-4 flex items-center justify-between border-t border-border pt-3"
+            (click)="$event.stopPropagation()"
+          >
+            <span class="text-[11px] text-muted-foreground flex items-center gap-1">
+              <ng-icon name="lucideCalendar" size="0.8rem" />
+              {{ etudiant.dateNaissance | date: 'dd/MM/yyyy' }}
+            </span>
+
+            <div class="flex items-center gap-1">
+              <button
+                type="button"
+                hlmBtn
+                variant="ghost"
+                size="icon-sm"
+                title="Voir le dossier"
+                (click)="ouvrirDetail(etudiant)"
+              >
+                <ng-icon name="lucideEye" size="0.9rem" />
+              </button>
+              <button
+                type="button"
+                hlmBtn
+                variant="ghost"
+                size="icon-sm"
+                title="Modifier"
+                (click)="ouvrirModification(etudiant)"
+              >
+                <ng-icon name="lucidePencil" size="0.9rem" />
+              </button>
+              <button
+                type="button"
+                hlmBtn
+                variant="ghost"
+                size="icon-sm"
+                title="Supprimer"
+                class="text-destructive hover:text-destructive hover:bg-destructive/10"
+                (click)="ouvrirSuppression(etudiant)"
+              >
+                <ng-icon name="lucideTrash2" size="0.9rem" />
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ======================================================== -->
+  <!-- 4. PAGINATION SPARTAN UI                                 -->
+  <!-- ======================================================== -->
+  <div
+    class="flex flex-col sm:flex-row gap-3 items-center justify-between border border-border bg-card px-4 sm:px-6 py-3.5 rounded-xl shadow-2xs text-xs text-muted-foreground w-full min-w-0"
+  >
+    <div>
+      Affichage de
+      <strong class="font-semibold text-foreground">{{ service.etudiants().length }}</strong> sur
+      <strong class="font-semibold text-foreground">{{ service.totalElements() }}</strong>
+      étudiant(s)
+    </div>
+
+    <nav hlmPagination>
+      <ul hlmPaginationContent class="gap-1.5">
+        <li hlmPaginationItem>
+          <hlm-pagination-previous
+            [iconOnly]="true"
+            [disabled]="!service.aPagePrecedente()"
+            (click)="allerPage(service.page() - 1)"
+            aria-label="Page précédente"
+          />
+        </li>
+        <li hlmPaginationItem>
+          <span
+            class="inline-flex h-9 min-w-9 items-center justify-center px-2.5 text-xs font-semibold text-foreground bg-muted/40 rounded-lg border border-border"
+          >
+            Page {{ service.page() }} / {{ service.totalPages() }}
+          </span>
+        </li>
+        <li hlmPaginationItem>
+          <hlm-pagination-next
+            [iconOnly]="true"
+            [disabled]="!service.aPageSuivante()"
+            (click)="allerPage(service.page() + 1)"
+            aria-label="Page suivante"
+          />
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 5. FAB MOBILE (Nouvel étudiant)                          -->
+  <!-- ======================================================== -->
+  <a
+    routerLink="/etudiants/nouveau"
+    hlmBtn
+    class="sm:hidden fixed bottom-5 right-5 z-20 h-12 w-12 rounded-full p-0 shadow-lg"
+    aria-label="Nouvel étudiant"
+    title="Nouvel étudiant"
+  >
+    <ng-icon name="lucidePlus" size="1.25rem" />
+  </a>
+</div>

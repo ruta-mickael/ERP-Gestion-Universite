@@ -1,0 +1,112 @@
+<hlm-dialog-header>
+  <div class="flex items-center gap-3">
+    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+      <ng-icon name="lucideCalendar" size="1.1rem" />
+    </div>
+    <div>
+      <h2 hlmDialogTitle class="text-base font-semibold">
+        {{ isEditMode ? "Modifier l'année académique" : 'Nouvelle année académique' }}
+      </h2>
+      <p hlmDialogDescription class="text-xs text-muted-foreground">
+        Définissez le libellé et la période de l'exercice universitaire.
+      </p>
+    </div>
+  </div>
+</hlm-dialog-header>
+
+<form [formGroup]="form" (ngSubmit)="soumettre()" class="space-y-4 py-3 mx-2">
+  @if (errorMessage()) {
+    <div class="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <div class="space-y-1.5">
+    <label for="libelle" class="text-xs font-medium text-foreground">
+      Libellé <span class="text-destructive">*</span>
+    </label>
+    <input
+      hlmInput
+      id="libelle"
+      formControlName="libelle"
+      placeholder="Ex: 2026-2027"
+      class="w-full"
+    />
+    @if (form.controls.libelle.touched && form.controls.libelle.invalid) {
+      <p class="text-[11px] text-destructive">Le libellé est obligatoire (20 caractères max).</p>
+    }
+  </div>
+
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div class="space-y-1.5">
+      <label for="dateDebut" class="text-xs font-medium text-foreground">
+        Date de début <span class="text-destructive">*</span>
+      </label>
+      <input
+        hlmInput
+        id="dateDebut"
+        type="date"
+        formControlName="dateDebut"
+        class="w-full"
+      />
+      @if (form.controls.dateDebut.touched && form.controls.dateDebut.invalid) {
+        <p class="text-[11px] text-destructive">Date de début requise.</p>
+      }
+    </div>
+
+    <div class="space-y-1.5">
+      <label for="dateFin" class="text-xs font-medium text-foreground">
+        Date de fin <span class="text-destructive">*</span>
+      </label>
+      <input
+        hlmInput
+        id="dateFin"
+        type="date"
+        formControlName="dateFin"
+        class="w-full"
+      />
+      @if (form.controls.dateFin.touched && form.controls.dateFin.invalid) {
+        <p class="text-[11px] text-destructive">Date de fin requise.</p>
+      }
+    </div>
+  </div>
+
+  @if (!isEditMode) {
+    <label
+      class="flex items-center gap-2.5 rounded-lg border border-border bg-muted/30 px-3 py-2.5 cursor-pointer"
+    >
+      <input
+        type="checkbox"
+        formControlName="estActive"
+        class="h-4 w-4 rounded border-border accent-primary"
+      />
+      <div class="text-xs">
+        <p class="font-medium text-foreground">Définir comme année active</p>
+        <p class="text-[11px] text-muted-foreground">
+          Désactivera automatiquement l'année actuellement en cours.
+        </p>
+      </div>
+    </label>
+  }
+
+  <hlm-dialog-footer class="flex-row justify-end gap-2 pt-2">
+    <button
+      type="button"
+      hlmBtn
+      variant="outline"
+      [disabled]="isSubmitting()"
+      (click)="fermer()"
+    >
+      Annuler
+    </button>
+    <button type="submit" hlmBtn [disabled]="isSubmitting()">
+      @if (isSubmitting()) {
+        <ng-icon name="lucideLoader2" class="h-4 w-4 animate-spin" />
+        <span>Enregistrement...</span>
+      } @else {
+        <ng-icon name="lucideSave" class="h-4 w-4" />
+        <span>{{ isEditMode ? 'Enregistrer' : 'Créer' }}</span>
+      }
+    </button>
+  </hlm-dialog-footer>
+</form>
