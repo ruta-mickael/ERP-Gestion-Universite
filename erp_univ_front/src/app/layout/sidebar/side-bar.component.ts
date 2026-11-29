@@ -5,7 +5,6 @@ import {
   lucideAward,
   lucideBookOpen,
   lucideBuilding2,
-  lucideCalendar,
   lucideCircleUser,
   lucideCreditCard,
   lucideGraduationCap,
@@ -44,7 +43,6 @@ export interface NavSection {
       lucideGraduationCap,
       lucideLayoutDashboard,
       lucideBuilding2,
-      lucideCalendar,
       lucideUsers,
       lucideUserCheck,
       lucideBookOpen,
@@ -66,8 +64,7 @@ export class SideBarComponent {
       title: 'Vue Générale',
       items: [
         { label: 'Tableau de bord', route: '/dashboard', icon: 'lucideLayoutDashboard', exact: true },
-        { label: 'Établissements', route: '/etablissements', icon: 'lucideBuilding2' },
-        { label: 'Années Académiques', route: '/annees-academiques', icon: 'lucideCalendar' }
+        { label: 'Établissements', route: '/etablissements', icon: 'lucideBuilding2' }
       ]
     },
     {

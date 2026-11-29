@@ -18,7 +18,7 @@
         <nav aria-label="Fil d'Ariane" class="flex items-center gap-2 min-w-0">
           @for (item of breadcrumbs(); track item.label; let last = $last) {
             @if (last) {
-              <span class="text-base sm:text-lg font-bold tracking-tight text-accent-foreground truncate">
+              <span class="text-base sm:text-lg font-bold tracking-tight text-foreground truncate">
                 {{ item.label }}
               </span>
             } @else {
