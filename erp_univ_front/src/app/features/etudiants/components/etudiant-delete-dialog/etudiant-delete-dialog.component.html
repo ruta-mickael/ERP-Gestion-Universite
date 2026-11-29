@@ -1,0 +1,56 @@
+<hlm-dialog-header>
+  <div class="flex items-center gap-3">
+    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+      <ng-icon name="lucideAlertTriangle" class="h-5 w-5" />
+    </div>
+    <div class="min-w-0">
+      <h2 hlmDialogTitle class="text-base font-semibold">Supprimer l'étudiant</h2>
+      <p hlmDialogDescription class="text-xs text-muted-foreground">
+        Cette action est irréversible.
+      </p>
+    </div>
+  </div>
+</hlm-dialog-header>
+
+<div class="py-3 text-sm text-foreground">
+  @if (etudiant) {
+    <p class="leading-relaxed">
+      Voulez-vous vraiment supprimer le dossier de
+      <span class="font-semibold">{{ etudiant.nom }} {{ etudiant.prenom ?? '' }}</span>
+      <span class="text-muted-foreground font-mono text-xs ml-1">({{ etudiant.matricule }})</span> ?
+    </p>
+  }
+
+  @if (errorMessage()) {
+    <div class="mt-3 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+      {{ errorMessage() }}
+    </div>
+  }
+</div>
+
+<hlm-dialog-footer class="flex-row justify-end gap-2">
+  <button
+    type="button"
+    hlmBtn
+    variant="outline"
+    [disabled]="isDeleting()"
+    (click)="annuler()"
+  >
+    Annuler
+  </button>
+  <button
+    type="button"
+    hlmBtn
+    variant="destructive"
+    [disabled]="isDeleting()"
+    (click)="confirmerSuppression()"
+  >
+    @if (isDeleting()) {
+      <ng-icon name="lucideLoader2" class="h-4 w-4 animate-spin" />
+      Suppression...
+    } @else {
+      <ng-icon name="lucideTrash2" class="h-4 w-4" />
+      Supprimer
+    }
+  </button>
+</hlm-dialog-footer>
