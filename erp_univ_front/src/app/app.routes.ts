@@ -34,6 +34,14 @@ export const routes: Routes = [
           import('./features/etudiants/etudiants.routes').then(
             (m) => m.ETUDIANTS_ROUTES
           )
+      },
+      {
+        path: 'annees-academiques',
+        data: { breadcrumb: 'Années Académiques' },
+        loadChildren: () =>
+          import('./features/annees-academiques/annees-academiques.routes').then(
+            (m) => m.ANNEES_ACADEMIQUES_ROUTES
+          )
       }
     ]
   }
