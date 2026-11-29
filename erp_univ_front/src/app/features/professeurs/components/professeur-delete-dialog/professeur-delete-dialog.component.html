@@ -1,0 +1,62 @@
+<div class="space-y-4">
+  <div hlmDialogHeader class="space-y-2">
+    <div class="flex items-center gap-3">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive border border-destructive/20">
+        <ng-icon name="lucideTrash2" size="1.2rem" />
+      </div>
+      <div>
+        <h3 hlmDialogTitle class="text-base font-semibold text-foreground">
+          Supprimer l'enseignant
+        </h3>
+        <p class="text-xs text-muted-foreground">Confirmation de suppression définitive</p>
+      </div>
+    </div>
+  </div>
+
+  <p hlmDialogDescription class="text-xs text-muted-foreground leading-relaxed">
+    Êtes-vous sûr de vouloir supprimer définitivement le dossier de
+    <strong class="font-semibold text-foreground">
+      {{ professeur?.nom }} {{ professeur?.prenom }}
+    </strong>
+    ({{ professeur?.matricule }}) ?
+  </p>
+
+  <div class="rounded-lg bg-destructive/10 border border-destructive/20 p-2.5 text-xs text-destructive">
+    Cette action est irréversible et retirera ce professeur de l'annuaire académique.
+  </div>
+
+  @if (errorMessage()) {
+    <div class="rounded-lg bg-destructive/10 border border-destructive/20 p-2.5 text-xs text-destructive font-medium">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <div hlmDialogFooter class="flex items-center justify-end gap-2 pt-3 border-t border-border">
+    <button
+      hlmBtn
+      variant="outline"
+      size="sm"
+      type="button"
+      (click)="annuler()"
+      [disabled]="isDeleting()"
+    >
+      Annuler
+    </button>
+    <button
+      hlmBtn
+      variant="destructive"
+      size="sm"
+      type="button"
+      (click)="confirmerSuppression()"
+      [disabled]="isDeleting()"
+      class="gap-1.5"
+    >
+      @if (isDeleting()) {
+        <ng-icon name="lucideLoader2" class="animate-spin" size="0.95rem" />
+        <span>Suppression...</span>
+      } @else {
+        <span>Supprimer définitivement</span>
+      }
+    </button>
+  </div>
+</div>

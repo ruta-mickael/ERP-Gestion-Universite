@@ -1,0 +1,766 @@
+<div class="space-y-6 w-full max-w-full min-w-0">
+  <!-- ======================================================== -->
+  <!-- 1. CARTES KPI / MÉTRIQUES DE L'ERP                       -->
+  <!-- ======================================================== -->
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 w-full min-w-0">
+    <!-- KPI 1 : Total Composantes -->
+    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-muted-foreground">Total Composantes</span>
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <ng-icon name="lucideBuilding2" size="1.1rem" />
+        </div>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-bold tracking-tight text-foreground">
+          {{ service.kpiTotalInstitutions() }}
+        </span>
+        <span class="text-[11px] font-medium text-muted-foreground">Campus & Instituts</span>
+      </div>
+      <div class="mt-2 text-[11px] text-muted-foreground flex items-center gap-1">
+        <ng-icon name="lucideGraduationCap" size="0.85rem" class="text-primary" />
+        <span>Réseau universitaire national</span>
+      </div>
+    </div>
+
+    <!-- KPI 2 : Campus Opérationnels (Signal tauxActifs) -->
+    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-muted-foreground">Campus Actifs</span>
+        <div
+          class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700"
+        >
+          <ng-icon name="lucideShieldCheck" size="1.1rem" />
+        </div>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-bold tracking-tight text-emerald-600">
+          {{ service.kpiTotalActifs() }}
+        </span>
+        <span
+          class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded"
+        >
+          {{ tauxActifs() }}% actifs
+        </span>
+      </div>
+      <div class="mt-2 text-[11px] text-muted-foreground">
+        <span>En exploitation académique</span>
+      </div>
+    </div>
+
+    <!-- KPI 3 : Effectifs Étudiants -->
+    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-muted-foreground">Étudiants Inscrits</span>
+        <div
+          class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700"
+        >
+          <ng-icon name="lucideUsers" size="1.1rem" />
+        </div>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-bold tracking-tight text-foreground">
+          {{ service.kpiTotalEtudiants() | number: '1.0-0' }}
+        </span>
+        <span class="text-[11px] font-medium text-muted-foreground">apprenants</span>
+      </div>
+      <div class="mt-2 text-[11px] text-muted-foreground flex items-center gap-1">
+        <ng-icon name="lucideTrendingUp" size="0.85rem" class="text-emerald-600" />
+        <span>Sur l'année 2025-2026</span>
+      </div>
+    </div>
+
+    <!-- KPI 4 : Filières & Offres de Formation -->
+    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-muted-foreground">Filières & Mentions</span>
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+          <ng-icon name="lucideBookOpen" size="1.1rem" />
+        </div>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-bold tracking-tight text-foreground">
+          {{ service.kpiTotalFilieres() }}
+        </span>
+        <span class="text-[11px] font-medium text-muted-foreground">diplômes accrédités</span>
+      </div>
+      <div class="mt-2 text-[11px] text-muted-foreground">
+        <span>Licences, Masters & Doctorats</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 2. BARRE DE FILTRES STICKY (Sous le header fixe)         -->
+  <!-- ======================================================== -->
+  <div class="sticky -top-4.5 z-10 bg-background/95 backdrop-blur-xs py-2 sm:my-2">
+    <div
+      class="flex items-center justify-between gap-2.5 rounded-xl border border-border bg-card p-3 sm:px-4 sm:py-3 shadow-2xs w-full min-w-0"
+    >
+      <!-- Gauche : Recherche + Filtres + Bascule Vue -->
+      <div class="flex flex-1 items-center gap-2 min-w-0">
+        <!-- Champ Recherche -->
+        <div class="relative flex-1 min-w-[140px] sm:max-w-60 xl:max-w-72">
+          <ng-icon
+            name="lucideSearch"
+            class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+            size="1rem"
+          />
+          <input
+            hlmInput
+            type="text"
+            placeholder="Rechercher..."
+            [value]="termeRecherche()"
+            (input)="onRechercheInput($event)"
+            class="h-8 pl-9 text-xs sm:text-sm focus-visible:border-[#93C5FD] focus-visible:ring-[#EFF6FF] focus-visible:shadow-xs focus-visible:shadow-[#DBEAFE]"
+          />
+        </div>
+
+        <!-- Filtre Statut (< 1024px) : Popover compact -->
+        <div class="lg:hidden shrink-0">
+          <brn-popover align="end" [sideOffset]="6">
+            <button
+              brnPopoverTrigger
+              hlmBtn
+              variant="outline"
+              size="icon-sm"
+              type="button"
+              title="Filtrer par statut"
+              class="relative"
+            >
+              <ng-icon name="lucideFilter" size="0.9rem" />
+              @if (filtreStatut() !== 'tous') {
+                <span
+                  class="absolute -top-1 -right-1 size-2 rounded-full bg-primary ring-2 ring-card"
+                ></span>
+              }
+            </button>
+
+            <div
+              *brnPopoverContent="let filterCtx"
+              class="z-50 w-44 rounded-xl border border-border bg-popover text-popover-foreground p-1.5 shadow-lg space-y-0.5"
+            >
+              <div
+                class="px-2.5 py-1 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider"
+              >
+                Statut
+              </div>
+              <button
+                type="button"
+                (click)="changerFiltreStatut('tous'); filterCtx.close()"
+                [class]="
+                  filtreStatut() === 'tous'
+                    ? 'bg-[#EFF6FF] text-[#172554] font-semibold'
+                    : 'text-foreground hover:bg-muted'
+                "
+                class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition-colors"
+              >
+                <span>Tous</span>
+              </button>
+              <button
+                type="button"
+                (click)="changerFiltreStatut('actif'); filterCtx.close()"
+                [class]="
+                  filtreStatut() === 'actif'
+                    ? 'bg-[#DCFCE7] text-[#166534] font-semibold'
+                    : 'text-foreground hover:bg-muted'
+                "
+                class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition-colors"
+              >
+                <span class="size-1.5 rounded-full bg-emerald-600"></span>
+                <span>Actifs</span>
+              </button>
+              <button
+                type="button"
+                (click)="changerFiltreStatut('suspendu'); filterCtx.close()"
+                [class]="
+                  filtreStatut() === 'suspendu'
+                    ? 'bg-[#FEF3C7] text-[#92400E] font-semibold'
+                    : 'text-foreground hover:bg-muted'
+                "
+                class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition-colors"
+              >
+                <span class="size-1.5 rounded-full bg-amber-600"></span>
+                <span>Suspendus</span>
+              </button>
+              <button
+                type="button"
+                (click)="changerFiltreStatut('inactif'); filterCtx.close()"
+                [class]="
+                  filtreStatut() === 'inactif'
+                    ? 'bg-[#FEE2E2] text-[#991B1B] font-semibold'
+                    : 'text-foreground hover:bg-muted'
+                "
+                class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition-colors"
+              >
+                <span class="size-1.5 rounded-full bg-destructive"></span>
+                <span>Inactifs</span>
+              </button>
+            </div>
+          </brn-popover>
+        </div>
+
+        <!-- Onglets Filtres de Statut (>= 1024px) -->
+        <div
+          class="hidden lg:inline-flex h-8 items-center gap-0.5 rounded-lg border border-border p-0.5 bg-muted/40 shrink-0"
+        >
+          <button
+            type="button"
+            (click)="changerFiltreStatut('tous')"
+            [class]="
+              filtreStatut() === 'tous'
+                ? 'bg-[#EFF6FF] text-[#172554] font-semibold shadow-xs shadow-[#DBEAFE]'
+                : 'text-muted-foreground hover:text-foreground hover:bg-background/60'
+            "
+            class="h-full inline-flex items-center justify-center leading-none px-2.5 text-xs rounded-md transition-all"
+          >
+            Tous
+          </button>
+          <button
+            type="button"
+            (click)="changerFiltreStatut('actif')"
+            [class]="
+              filtreStatut() === 'actif'
+                ? 'bg-[#DCFCE7] text-[#166534] font-semibold shadow-xs shadow-[#DCFCE7]'
+                : 'text-muted-foreground hover:text-foreground hover:bg-background/60'
+            "
+            class="h-full inline-flex items-center justify-center leading-none gap-1.5 px-2.5 text-xs rounded-md transition-all"
+          >
+            <span class="size-1.5 rounded-full bg-emerald-600 shrink-0"></span>
+            <span>Actifs</span>
+          </button>
+          <button
+            type="button"
+            (click)="changerFiltreStatut('suspendu')"
+            [class]="
+              filtreStatut() === 'suspendu'
+                ? 'bg-[#FEF3C7] text-[#92400E] font-semibold shadow-xs shadow-[#FEF3C7]'
+                : 'text-muted-foreground hover:text-foreground hover:bg-background/60'
+            "
+            class="h-full inline-flex items-center justify-center leading-none gap-1.5 px-2.5 text-xs rounded-md transition-all"
+          >
+            <span class="size-1.5 rounded-full bg-amber-600 shrink-0"></span>
+            <span>Suspendus</span>
+          </button>
+          <button
+            type="button"
+            (click)="changerFiltreStatut('inactif')"
+            [class]="
+              filtreStatut() === 'inactif'
+                ? 'bg-[#FEE2E2] text-[#991B1B] font-semibold shadow-xs shadow-[#FEE2E2]'
+                : 'text-muted-foreground hover:text-foreground hover:bg-background/60'
+            "
+            class="h-full inline-flex items-center justify-center leading-none gap-1.5 px-2.5 text-xs rounded-md transition-all"
+          >
+            <span class="size-1.5 rounded-full bg-destructive shrink-0"></span>
+            <span>Inactifs</span>
+          </button>
+        </div>
+
+        <!-- Bascule Mode Vue (>= 1024px) -->
+        <div
+          class="hidden lg:inline-flex h-8 items-center gap-0.5 rounded-lg border border-border p-0.5 bg-muted/40 shrink-0"
+        >
+          <button
+            type="button"
+            (click)="changerModeVue('table')"
+            [class]="
+              modeVue() === 'table'
+                ? 'bg-[#EFF6FF] text-[#172554] shadow-xs shadow-[#DBEAFE] font-semibold'
+                : 'text-muted-foreground hover:text-foreground hover:bg-background/60'
+            "
+            class="h-full inline-flex items-center justify-center px-2 rounded-md transition-all"
+            title="Vue en tableau"
+          >
+            <ng-icon name="lucideList" size="1rem" />
+          </button>
+          <button
+            type="button"
+            (click)="changerModeVue('grille')"
+            [class]="
+              modeVue() === 'grille'
+                ? 'bg-[#EFF6FF] text-[#172554] shadow-xs shadow-[#DBEAFE] font-semibold'
+                : 'text-muted-foreground hover:text-foreground hover:bg-background/60'
+            "
+            class="h-full inline-flex items-center justify-center px-2 rounded-md transition-all"
+            title="Vue en cartes"
+          >
+            <ng-icon name="lucideLayoutGrid" size="1rem" />
+          </button>
+        </div>
+      </div>
+
+      <!-- Droite : Reset Icône + Action Principale -->
+      <div class="flex items-center gap-2 shrink-0">
+        @if (aDesFiltresActifs()) {
+          <button
+            hlmBtn
+            variant="ghost"
+            size="icon-sm"
+            type="button"
+            (click)="reinitialiserFiltres()"
+            title="Réinitialiser les filtres"
+            class="text-muted-foreground hover:text-foreground transition-all shrink-0"
+          >
+            <ng-icon name="lucideRotateCcw" size="0.9rem" />
+          </button>
+        }
+
+        <button
+          hlmBtn
+          variant="default"
+          size="sm"
+          (click)="ouvrirCreation()"
+          type="button"
+          class="hidden sm:inline-flex items-center gap-1.5 font-semibold shrink-0"
+        >
+          <ng-icon name="lucidePlus" size="0.95rem" />
+          <span class="xl:hidden">Ajouter</span>
+          <span class="hidden xl:inline">Nouvel établissement</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- ======================================================== -->
+  <!-- 4.A VUE TABLEAU (Spartan HlmTable Optimisée & Calibrée)  -->
+  <!-- ======================================================== -->
+  @if (modeVue() === 'table') {
+    <div
+      hlmTableContainer
+      class="bg-card border border-border rounded-xl shadow-2xs overflow-x-auto w-full max-w-full"
+    >
+      <table hlmTable class="w-full table-fixed">
+        <!-- En-tête de tableau avec pourcentages stricts (total 100%) -->
+        <thead hlmTableHeader class="bg-muted/40 border-b border-border">
+          <tr hlmTableRow>
+            <th hlmTableHead style="width: 37%" class="font-semibold text-foreground">
+              Établissement
+            </th>
+            <th hlmTableHead style="width: 29%" class="font-semibold text-foreground">
+              Direction & Contact
+            </th>
+            <th
+              hlmTableHead
+              style="width: 11%"
+              class="font-semibold text-foreground text-center px-2"
+            >
+              Effectifs
+            </th>
+            <th
+              hlmTableHead
+              style="width: 13%"
+              class="font-semibold text-foreground text-center px-2"
+            >
+              Statut
+            </th>
+            <th
+              hlmTableHead
+              style="width: 10%"
+              class="font-semibold text-foreground text-center px-2"
+            >
+              Actions
+            </th>
+          </tr>
+        </thead>
+
+        <!-- Corps de tableau -->
+        <tbody hlmTableBody>
+          @if (service.isLoading()) {
+            @for (i of [1, 2, 3, 4]; track i) {
+              <tr hlmTableRow>
+                <td hlmTableCell style="width: 37%" class="max-w-0">
+                  <div class="flex items-center gap-2.5">
+                    <hlm-skeleton class="h-9 w-9 rounded-lg shrink-0" />
+                    <div class="space-y-1 flex-1 min-w-0">
+                      <hlm-skeleton class="h-3.5 w-3/4" />
+                      <hlm-skeleton class="h-2.5 w-1/2" />
+                    </div>
+                  </div>
+                </td>
+                <td hlmTableCell style="width: 29%" class="max-w-0">
+                  <hlm-skeleton class="h-3.5 w-2/3" />
+                </td>
+                <td hlmTableCell style="width: 11%" class="text-center px-2">
+                  <hlm-skeleton class="h-3.5 w-12 mx-auto" />
+                </td>
+                <td hlmTableCell style="width: 13%" class="text-center px-2">
+                  <hlm-skeleton class="h-5 w-16 mx-auto rounded-full" />
+                </td>
+                <td hlmTableCell style="width: 10%" class="text-center px-2">
+                  <hlm-skeleton class="size-6 mx-auto rounded-md" />
+                </td>
+              </tr>
+            }
+          } @else if (service.etablissements().length === 0) {
+            <!-- État vide -->
+            <tr hlmTableRow>
+              <td hlmTableCell colspan="5" class="py-14 text-center">
+                <div class="flex flex-col items-center justify-center gap-2.5">
+                  <div
+                    class="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground"
+                  >
+                    <ng-icon name="lucideBuilding2" size="1.75rem" />
+                  </div>
+                  <p class="font-semibold text-foreground">
+                    Aucun établissement ne correspond aux critères
+                  </p>
+                  <p class="text-xs text-muted-foreground">
+                    Modifiez vos termes de recherche ou réinitialisez les filtres.
+                  </p>
+                  <button
+                    hlmBtn
+                    variant="outline"
+                    size="sm"
+                    (click)="reinitialiserFiltres()"
+                    class="mt-2 text-xs"
+                  >
+                    Réinitialiser les filtres
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @else {
+            <!-- Liste des données -->
+            @for (etab of service.etablissements(); track etab.id) {
+              <tr hlmTableRow class="transition-colors">
+                <!-- Établissement (Sigle + Nom + Type + Ville) -->
+                <td hlmTableCell style="width: 37%" class="max-w-0 overflow-hidden">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div
+                      class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary font-bold text-xs border border-primary/20 shadow-2xs"
+                    >
+                      {{ etab.sigle || 'UNIV' }}
+                    </div>
+                    <div class="flex flex-col min-w-0 overflow-hidden">
+                      <span
+                        class="font-semibold text-foreground leading-tight truncate block"
+                        [title]="etab.nom"
+                      >
+                        {{ etab.nom }}
+                      </span>
+                      <div class="flex items-center gap-2 mt-0.5 min-w-0 flex-wrap">
+                        <span
+                          class="inline-flex text-[10px] font-medium text-muted-foreground bg-muted px-1.5 py-0.5 rounded shrink-0"
+                        >
+                          {{ etab.type || 'Composante' }}
+                        </span>
+                        <span
+                          class="inline-flex items-center gap-0.5 text-[10px] font-medium text-muted-foreground"
+                        >
+                          <ng-icon
+                            name="lucideMapPin"
+                            size="0.75rem"
+                            class="text-muted-foreground shrink-0"
+                          />
+                          <span class="truncate">{{ etab.ville }}</span>
+                        </span>
+                        @if (etab.siteWeb) {
+                          <a
+                            [href]="etab.siteWeb"
+                            target="_blank"
+                            class="inline-flex items-center gap-0.5 text-[10px] text-primary hover:underline truncate"
+                          >
+                            <ng-icon name="lucideExternalLink" size="0.7rem" class="shrink-0" />
+                            <span class="truncate">Site</span>
+                          </a>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                </td>
+
+                <!-- Direction & Contact -->
+                <td hlmTableCell style="width: 29%" class="max-w-0 overflow-hidden">
+                  <div class="flex flex-col min-w-0 overflow-hidden gap-0.5 text-xs">
+                    <span
+                      class="font-medium text-foreground truncate block"
+                      [title]="etab.responsableNom"
+                    >
+                      {{ etab.responsableNom || 'Non renseigné' }}
+                    </span>
+                    <span class="text-[11px] text-muted-foreground truncate block">
+                      {{ etab.responsableTitre || 'Direction' }}
+                    </span>
+                    <span
+                      class="text-[11px] text-muted-foreground font-mono truncate block"
+                      [title]="etab.email"
+                    >
+                      {{ etab.email }}
+                    </span>
+                  </div>
+                </td>
+
+                <!-- Chiffres clés (Étudiants + Filières) -->
+                <td hlmTableCell style="width: 11%" class="text-center overflow-hidden px-2">
+                  <div class="flex flex-col items-center">
+                    <span class="text-xs font-semibold text-foreground">
+                      {{ etab.nombreEtudiants ? (etab.nombreEtudiants | number: '1.0-0') : '-' }}
+                    </span>
+                    <span class="text-[10px] text-muted-foreground truncate block">
+                      {{ etab.nombreFilieres ? etab.nombreFilieres + ' filières' : 'LMD' }}
+                    </span>
+                  </div>
+                </td>
+
+                <!-- Statut (Spartan HlmBadge) -->
+                <td hlmTableCell style="width: 13%" class="text-center overflow-hidden px-2">
+                  @if (etab.statut.toLowerCase() === 'actif') {
+                    <span hlmBadge variant="success" class="gap-1 text-[11px] px-2.5 py-0.5">
+                      <span class="size-1.5 rounded-full bg-emerald-500"></span>
+                      Actif
+                    </span>
+                  } @else if (etab.statut.toLowerCase() === 'suspendu') {
+                    <span hlmBadge variant="warning" class="gap-1 text-[11px] px-2.5 py-0.5">
+                      <span class="size-1.5 rounded-full bg-amber-500"></span>
+                      Suspendu
+                    </span>
+                  } @else {
+                    <span hlmBadge variant="destructive" class="gap-1 text-[11px] px-2.5 py-0.5">
+                      <span class="size-1.5 rounded-full bg-destructive"></span>
+                      Inactif
+                    </span>
+                  }
+                </td>
+
+                <!-- Actions contextuelles (POPOVER UNIQUE SANS DIALOGUE DUPLIQUÉ) -->
+                <td hlmTableCell style="width: 10%" class="text-center px-2">
+                  <brn-popover align="end" [sideOffset]="4">
+                    <button
+                      brnPopoverTrigger
+                      hlmBtn
+                      variant="ghost"
+                      size="icon-xs"
+                      type="button"
+                      title="Actions supplémentaires"
+                      class="size-7 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-colors mx-auto flex items-center justify-center"
+                    >
+                      <ng-icon name="lucideMoreHorizontal" size="1rem" />
+                    </button>
+
+                    <div
+                      *brnPopoverContent="let ctx"
+                      class="z-50 w-48 rounded-xl border border-border bg-popover text-popover-foreground p-1.5 shadow-lg animate-in fade-in-0 zoom-in-95"
+                    >
+                      <!-- Consulter la fiche -->
+                      <button
+                        type="button"
+                        (click)="ctx.close(); ouvrirDetail(etab)"
+                        class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-foreground hover:bg-muted transition-colors"
+                      >
+                        <span class="font-medium">Consulter la fiche</span>
+                      </button>
+
+                      <!-- Modifier -->
+                      <button
+                        type="button"
+                        (click)="ctx.close(); ouvrirModification(etab)"
+                        class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-foreground hover:bg-muted transition-colors"
+                      >
+                        <span class="font-medium">Modifier</span>
+                      </button>
+
+                      <div class="my-1 h-px bg-border"></div>
+
+                      <!-- Supprimer : Ferme le popover d'abord, puis ouvre la modale dédiée -->
+                      <button
+                        type="button"
+                        (click)="ctx.close(); ouvrirSuppression(etab)"
+                        class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-destructive hover:bg-destructive/10 transition-colors font-medium"
+                      >
+                        <span>Supprimer</span>
+                      </button>
+                    </div>
+                  </brn-popover>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- ======================================================== -->
+  <!-- 4.B VUE GRILLE DE CARTES (Allégée & Sobre)                -->
+  <!-- ======================================================== -->
+  @if (modeVue() === 'grille') {
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 w-full min-w-0">
+      @for (etab of service.etablissements(); track etab.id) {
+        <div
+          class="rounded-xl border border-border bg-card p-4 shadow-2xs hover:shadow-sm transition-shadow flex flex-col justify-between gap-3.5"
+        >
+          <div class="space-y-3">
+            <!-- En-tête compact de la carte -->
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <div
+                  class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary font-bold text-xs border border-primary/20 shadow-2xs"
+                >
+                  {{ etab.sigle || 'UNIV' }}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <h3
+                    class="font-semibold text-foreground text-sm leading-tight truncate"
+                    [title]="etab.nom"
+                  >
+                    {{ etab.nom }}
+                  </h3>
+                  <span
+                    class="inline-flex text-[10px] font-medium text-muted-foreground bg-muted px-1.5 py-0.2 rounded mt-0.5"
+                  >
+                    {{ etab.type || 'Composante' }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Statut badge compact -->
+              @if (etab.statut.toLowerCase() === 'actif') {
+                <span hlmBadge variant="success" class="text-[10px] shrink-0">Actif</span>
+              } @else if (etab.statut.toLowerCase() === 'suspendu') {
+                <span hlmBadge variant="warning" class="text-[10px] shrink-0">Suspendu</span>
+              } @else {
+                <span hlmBadge variant="destructive" class="text-[10px] shrink-0">Inactif</span>
+              }
+            </div>
+
+            <!-- Coordonnées & Ville compactes -->
+            <div class="space-y-1.5 text-xs text-muted-foreground">
+              <div class="flex items-center gap-2 truncate">
+                <ng-icon
+                  name="lucideMapPin"
+                  class="text-muted-foreground shrink-0"
+                  size="0.85rem"
+                />
+                <span class="truncate">{{ etab.ville }}, {{ etab.pays }}</span>
+              </div>
+              <div class="flex items-center gap-2 truncate">
+                <ng-icon name="lucideMail" class="text-muted-foreground shrink-0" size="0.85rem" />
+                <span class="truncate font-mono text-[11px]">{{ etab.email }}</span>
+              </div>
+            </div>
+
+            <!-- Effectifs & Filières alignés de manière sobre -->
+            <div class="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2 text-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="font-semibold text-foreground">{{
+                  etab.nombreEtudiants ? (etab.nombreEtudiants | number: '1.0-0') : '-'
+                }}</span>
+                <span class="text-[11px] text-muted-foreground">étudiants</span>
+              </div>
+              <span class="text-muted-foreground/40">•</span>
+              <div class="flex items-center gap-1.5">
+                <span class="font-semibold text-foreground">{{ etab.nombreFilieres || '-' }}</span>
+                <span class="text-[11px] text-muted-foreground">filières</span>
+              </div>
+              <span class="text-muted-foreground/40">•</span>
+              <div class="flex items-center gap-1.5">
+                <span class="font-semibold text-foreground">{{
+                  etab.capaciteAccueil ? (etab.capaciteAccueil | number: '1.0-0') : '-'
+                }}</span>
+                <span class="text-[11px] text-muted-foreground">places</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions sobres au bas de la carte -->
+          <div class="flex items-center justify-between border-t border-border pt-3">
+            <button
+              hlmBtn
+              variant="outline"
+              size="sm"
+              (click)="ouvrirDetail(etab)"
+              type="button"
+              class="text-xs gap-1.5 text-foreground"
+            >
+              <ng-icon name="lucideEye" size="0.85rem" />
+              <span>Consulter</span>
+            </button>
+
+            <div class="flex items-center gap-1">
+              <button
+                hlmBtn
+                variant="ghost"
+                size="icon-sm"
+                (click)="ouvrirModification(etab)"
+                type="button"
+                title="Modifier"
+                class="text-muted-foreground hover:text-foreground"
+              >
+                <ng-icon name="lucidePencil" size="0.9rem" />
+              </button>
+
+              <button
+                hlmBtn
+                variant="ghost"
+                size="icon-sm"
+                (click)="ouvrirSuppression(etab)"
+                type="button"
+                title="Supprimer"
+                class="text-destructive hover:bg-destructive/10"
+              >
+                <ng-icon name="lucideTrash2" size="0.9rem" />
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ======================================================== -->
+  <!-- 5. PAGINATION SPARTAN UI AVEC ICON-ONLY                  -->
+  <!-- ======================================================== -->
+  <div
+    class="flex flex-col sm:flex-row gap-3 items-center justify-between border border-border bg-card px-4 sm:px-6 py-3.5 rounded-xl shadow-2xs text-xs text-muted-foreground w-full min-w-0"
+  >
+    <div>
+      Affichage de
+      <strong class="font-semibold text-foreground">{{ service.etablissements().length }}</strong>
+      sur
+      <strong class="font-semibold text-foreground">{{ service.totalElements() }}</strong>
+      établissement(s)
+    </div>
+
+    <nav hlmPagination>
+      <ul hlmPaginationContent class="gap-1.5">
+        <li hlmPaginationItem>
+          <hlm-pagination-previous
+            [iconOnly]="true"
+            [disabled]="!service.aPagePrecedente()"
+            (click)="pagePrecedente()"
+            aria-label="Page précédente"
+          />
+        </li>
+        <li hlmPaginationItem>
+          <span
+            class="inline-flex h-9 min-w-9 items-center justify-center px-2.5 text-xs font-semibold text-foreground bg-muted/40 rounded-lg border border-border"
+          >
+            Page {{ service.page() }} / {{ service.totalPages() }}
+          </span>
+        </li>
+        <li hlmPaginationItem>
+          <hlm-pagination-next
+            [iconOnly]="true"
+            [disabled]="!service.aPageSuivante()"
+            (click)="pageSuivante()"
+            aria-label="Page suivante"
+          />
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Bouton flottant fixe sur mobile uniquement -->
+  <button
+    hlmBtn
+    variant="default"
+    size="icon-lg"
+    (click)="ouvrirCreation()"
+    type="button"
+    title="Nouvel établissement"
+    aria-label="Nouvel établissement"
+    class="sm:hidden fixed bottom-5 right-5 z-30 rounded-full shadow-lg"
+  >
+    <ng-icon name="lucidePlus" size="1.25rem" />
+  </button>
+</div>

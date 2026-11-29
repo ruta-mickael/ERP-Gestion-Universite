@@ -1,0 +1,83 @@
+<div hlmSidebarWrapper class="bg-background min-h-screen h-screen w-full overflow-hidden">
+  <!-- Barre latérale Spartan UI -->
+  <app-side-bar />
+
+  <!-- Zone de contenu principale Inset (Hauteur viewport, scroll interne, header fixe) -->
+  <main hlmSidebarInset class="flex flex-col flex-1 min-w-0 h-screen overflow-hidden bg-background">
+    
+    <!-- En-tête de l'Inset FIXE -->
+    <header class="flex h-16 shrink-0 items-center justify-between border-b border-border bg-card px-4 lg:px-6 w-full z-20">
+      
+      <!-- Gauche : Bouton de repli + Établissement -->
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <button hlmSidebarTrigger class="text-muted-foreground hover:bg-sidebar-accent hover:text-foreground shrink-0"></button>
+        
+        <div class="h-5 w-px bg-border shrink-0"></div>
+
+        <!-- Fil d'Ariane / Route Active -->
+        <nav aria-label="Fil d'Ariane" class="flex items-center gap-2 min-w-0">
+          @for (item of breadcrumbs(); track item.label; let last = $last) {
+            @if (last) {
+              <span class="text-base sm:text-lg font-bold tracking-tight text-accent-foreground truncate">
+                {{ item.label }}
+              </span>
+            } @else {
+              <a
+                [routerLink]="item.url"
+                class="text-base font-medium text-muted-foreground hover:text-foreground transition-colors truncate"
+              >
+                {{ item.label }}
+              </a>
+              <ng-icon name="lucideChevronRight" size="1rem" class="text-muted-foreground shrink-0" />
+            }
+          } @empty {
+            <span class="text-base sm:text-lg font-bold tracking-tight text-foreground truncate">Tableau de bord</span>
+          }
+        </nav>
+      </div>
+
+      <!-- Droite : Année scolaire + Notifications + Mode Sombre -->
+      <div class="flex items-center gap-2.5 shrink-0 pl-2">
+        
+        <!-- Année Scolaire -->
+        <div class="hidden sm:flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 shadow-2xs">
+          <ng-icon name="lucideCalendar" class="text-muted-foreground" size="0.9rem" />
+          <span class="text-xs font-bold text-foreground">2025 - 2026</span>
+          <span class="inline-flex items-center gap-1 rounded-full bg-badge-success-bg px-2 py-0.5 text-[10px] font-bold text-badge-success-text">
+            <span class="size-1.5 rounded-full bg-emerald-600"></span>
+            Active
+          </span>
+        </div>
+
+        <div class="hidden sm:block h-5 w-px bg-border"></div>
+
+        <!-- Bouton Notifications -->
+        <button 
+          type="button" 
+          class="relative flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+          title="Notifications"
+        >
+          <ng-icon name="lucideBell" size="1.15rem" />
+          <span class="absolute top-2 right-2 size-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
+        </button>
+
+        <!-- Bouton Dark Mode -->
+        <button 
+          type="button" 
+          class="flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+          title="Mode sombre"
+        >
+          <ng-icon name="lucideMoon" size="1.15rem" />
+        </button>
+
+      </div>
+
+    </header>
+
+    <div class="flex-1 overflow-y-auto overflow-x-hidden p-4 lg:p-3 min-w-0 [scrollbar-gutter:stable]">
+      <router-outlet />
+    </div>
+  </main>
+
+  <hlm-toaster position="bottom-right" [richColors]="true" />
+</div>
