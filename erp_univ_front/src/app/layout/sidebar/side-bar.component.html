@@ -1,0 +1,98 @@
+<hlm-sidebar side="left" variant="sidebar" collapsible="icon">
+  <!-- 1. EN-TÊTE : Logo et Nom de l'Université -->
+  <div hlmSidebarHeader class="border-b border-sidebar-border">
+    <div class="flex items-center gap-2.5 overflow-hidden">
+      <div
+        class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground"
+      >
+        <ng-icon name="lucideGraduationCap" class="size-4" />
+      </div>
+
+      <div
+        class="flex min-w-0 flex-col leading-tight whitespace-nowrap transition-opacity duration-200 ease-linear group-data-[collapsible=icon]:opacity-0"
+      >
+        <span class="truncate text-sm font-bold text-foreground"> Univ. Polytechnique </span>
+        <span class="truncate text-[11px] text-muted-foreground"> Système ERP Universitaire </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. NAVIGATION : Groupes et Liens -->
+  <div hlmSidebarContent>
+  @for (section of navSections(); track section.title) {
+    <div hlmSidebarGroup>
+      <div hlmSidebarGroupLabel class="uppercase tracking-wider text-muted-foreground">
+        {{ section.title }}
+      </div>
+
+      <div hlmSidebarGroupContent>
+        <ul hlmSidebarMenu class="gap-1.5">
+          @for (item of section.items; track item.route) {
+            <li hlmSidebarMenuItem>
+              <a
+                hlmSidebarMenuButton
+                [routerLink]="item.route"
+                routerLinkActive="is-active"
+                [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+                [title]="item.label"
+                class="sidebar-nav-link group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0"
+              >
+                <ng-icon
+                  [name]="item.icon"
+                  class="inline-flex items-center justify-center size-4 shrink-0 transition-all duration-200 group-data-[collapsible=icon]:size-5"
+                />
+                <span class="sidebar-label truncate group-data-[collapsible=icon]:hidden">
+                  {{ item.label }}
+                </span>
+
+                @if (item.badge) {
+                  <span
+                    class="ml-auto rounded-full bg-badge-info-bg px-1.5 py-0.5 text-[10px] font-semibold text-badge-info-text transition-opacity duration-200 group-data-[collapsible=icon]:hidden"
+                  >
+                    {{ item.badge }}
+                  </span>
+                }
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  }
+</div>
+
+  <!-- 3. PIED DE PAGE : Utilisateur Connecté -->
+  <div hlmSidebarFooter class="border-t border-sidebar-border">
+    <div class="flex items-center gap-2.5 overflow-hidden">
+      <div class="relative shrink-0">
+        <div
+          class="flex size-8 items-center justify-center rounded-lg bg-badge-info-bg text-xs font-bold text-badge-info-text"
+        >
+          JR
+        </div>
+        <span
+          class="absolute -bottom-0.5 -right-0.5 size-2 rounded-full bg-emerald-500 ring-2 ring-sidebar"
+          title="En ligne"
+        ></span>
+      </div>
+
+      <div
+        class="flex min-w-0 flex-1 flex-col leading-tight whitespace-nowrap transition-opacity duration-200 ease-linear group-data-[collapsible=icon]:opacity-0"
+      >
+        <span class="truncate text-xs font-semibold text-foreground"> Dr. Jean RAKOTO </span>
+        <span class="truncate text-[11px] text-muted-foreground"> Super Administrateur </span>
+      </div>
+
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon"
+        type="button"
+        title="Paramètres de profil"
+        class="size-8 shrink-0 text-muted-foreground hover:text-foreground transition-opacity duration-200 group-data-[collapsible=icon]:opacity-0"
+      >
+        <ng-icon name="lucideSettings" class="size-4" />
+      </button>
+    </div>
+  </div>
+</hlm-sidebar>

@@ -1,0 +1,238 @@
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css';
+
+@import '@spartan-ng/brain/hlm-tailwind-preset.css';
+
+@theme inline {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Surfaces & Structure globale */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  /* Actions & Couleur Primaire */
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  /* Surfaces secondaires & textes */
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+
+  /* Bordures & Inputs */
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Tableaux */
+  --color-table-row-hover: var(--table-row-hover);
+
+  /* Badges de statut */
+  --color-badge-success-bg: var(--badge-success-bg);
+  --color-badge-success-text: var(--badge-success-text);
+  --color-badge-warning-bg: var(--badge-warning-bg);
+  --color-badge-warning-text: var(--badge-warning-text);
+  --color-badge-danger-bg: var(--badge-danger-bg);
+  --color-badge-danger-text: var(--badge-danger-text);
+  --color-badge-info-bg: var(--badge-info-bg);
+  --color-badge-info-text: var(--badge-info-text);
+
+  /* Barre latérale (Sidebar) */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-icon: var(--sidebar-icon);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-foreground: var(--sidebar-active-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  color-scheme: light;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --radius: 0.625rem;
+
+  /* 1. Fonds et Structure globale */
+  --background: #F8FAFC;
+  --foreground: #0F172A;
+
+  --card: #FFFFFF;
+  --card-foreground: #0F172A;
+
+  --popover: #FFFFFF;
+  --popover-foreground: #0F172A;
+
+  --secondary: #F1F5F9;
+  --secondary-foreground: #0F172A;
+
+  --muted: #F8FAFC;
+  --muted-foreground: #64748B;
+
+  --accent: #EFF6FF;
+  --accent-foreground: #172554;
+
+  --destructive: #DC2626;
+
+  --border: #E2E8F0;
+  --input: #CBD5E1;
+  --ring: #172554;
+
+  /* 2. Barre latérale (Sidebar) blanche */
+  --sidebar: #FFFFFF;
+  --sidebar-border: #E2E8F0;
+  --sidebar-foreground: #172554;
+  --sidebar-icon: #64748B;
+  --sidebar-accent: #F1F5F9;
+  --sidebar-accent-foreground: #0F172A;
+  --sidebar-active: #EFF6FF;
+  --sidebar-active-foreground: #172554;
+  --sidebar-primary: #172554;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-ring: #172554;
+
+  /* 3. Couleur Primaire Institutionnelle (Bleu Marine Profond) & Tableaux */
+  --primary: #172554;
+  --primary-foreground: #FFFFFF;
+
+  --table-row-hover: #EFF6FF;
+
+  /* 4. Badges de statut (pastel doux) */
+  --badge-success-bg: #DCFCE7;
+  --badge-success-text: #166534;
+
+  --badge-warning-bg: #FEF3C7;
+  --badge-warning-text: #92400E;
+
+  --badge-danger-bg: #FEE2E2;
+  --badge-danger-text: #991B1B;
+
+  --badge-info-bg: #DBEAFE;
+  --badge-info-text: #172554;
+}
+
+:root.dark {
+  color-scheme: dark;
+
+  --background: #090D16;
+  --foreground: #F8FAFC;
+  --card: #0F172A;
+  --card-foreground: #F8FAFC;
+  --popover: #0F172A;
+  --popover-foreground: #F8FAFC;
+  --primary: #3B82F6;
+  --primary-foreground: #FFFFFF;
+  --primary-hover: #2563EB;
+  --btn-secondary-bg: #1E293B;
+  --btn-secondary-border: #334155;
+  --btn-secondary-foreground: #F1F5F9;
+  --btn-secondary-hover: #334155;
+  --secondary: #1E293B;
+  --secondary-foreground: #F8FAFC;
+  --muted: #1E293B;
+  --muted-foreground: #94A3B8;
+  --accent: #1E293B;
+  --accent-foreground: #60A5FA;
+  --destructive: #F43F5E;
+  --border: #1E293B;
+  --input: #334155;
+  --ring: #3B82F6;
+  --table-row-hover: rgba(30, 64, 175, 0.15);
+
+  --badge-success-bg: rgba(22, 101, 52, 0.25);
+  --badge-success-text: #86EFAC;
+  --badge-warning-bg: rgba(146, 64, 14, 0.25);
+  --badge-warning-text: #FCD34D;
+  --badge-danger-bg: rgba(153, 27, 27, 0.25);
+  --badge-danger-text: #FCA5A5;
+  --badge-info-bg: rgba(30, 64, 175, 0.25);
+  --badge-info-text: #93C5FD;
+
+  --sidebar: #0B1120;
+  --sidebar-border: #1E293B;
+  --sidebar-foreground: #CBD5E1;
+  --sidebar-icon: #94A3B8;
+  --sidebar-accent: #1E293B;
+  --sidebar-accent-foreground: #F8FAFC;
+  --sidebar-active: rgba(30, 64, 175, 0.25);
+  --sidebar-active-foreground: #60A5FA;
+  --sidebar-primary: #3B82F6;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-ring: #3B82F6;
+}
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+}
+
+@layer components {
+  .sidebar-nav-link {
+    color: var(--sidebar-foreground);
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .sidebar-nav-link ng-icon {
+    color: var(--sidebar-icon);
+    transition: color 150ms ease;
+  }
+
+  .sidebar-nav-link:hover {
+    background-color: var(--sidebar-accent) !important;
+    color: var(--sidebar-accent-foreground) !important;
+  }
+
+  .sidebar-nav-link:hover ng-icon {
+    color: var(--sidebar-accent-foreground) !important;
+  }
+
+  .sidebar-nav-link.is-active {
+    background-color: var(--sidebar-active) !important;
+    color: var(--sidebar-active-foreground) !important;
+    font-weight: 600 !important;
+    
+  }
+
+  .sidebar-nav-link.is-active ng-icon {
+    color: var(--sidebar-active-foreground) !important;
+  }
+
+  /* Survol des lignes de tableau unifié (#EFF6FF) */
+  tbody tr[hlmTableRow]:hover {
+    background-color: var(--table-row-hover) !important;
+  }
+  
+}
+
+/* Arrière-plan (Backdrop) du Dialog Spartan UI */
+.cdk-overlay-backdrop {
+  background-color: rgba(15, 23, 42, 0.45) !important;
+  backdrop-filter: blur(4px) !important;
+  -webkit-backdrop-filter: blur(4px) !important;
+}
+
+.cdk-overlay-backdrop.cdk-overlay-backdrop-showing {
+  opacity: 1 !important;
+}

@@ -1,0 +1,192 @@
+<div class="flex flex-col max-h-[82vh]">
+
+  <!-- En-tête Dialog fixe -->
+  <div hlmDialogHeader class="shrink-0 space-y-1 pb-4">
+    <div class="flex items-center gap-2.5">
+      <h3 hlmDialogTitle class="text-lg font-semibold tracking-tight text-foreground">
+        {{ isEdition ? 'Modifier le professeur' : 'Nouveau professeur' }}
+      </h3>
+      @if (isEdition && professeur) {
+        <span hlmBadge variant="info" class="font-mono text-[11px]">
+          {{ professeur.matricule }}
+        </span>
+      }
+    </div>
+    <p hlmDialogDescription class="text-xs text-muted-foreground">
+      {{ isEdition ? 'Mettez à jour l\'état civil et les coordonnées de l\'enseignant' : 'Renseignez les informations officielles pour créer la fiche enseignant' }}
+    </p>
+  </div>
+
+  <hlm-separator class="shrink-0" />
+
+  <!-- Formulaire Réactif (corps scrollable + footer fixe) -->
+  <form [formGroup]="form" (ngSubmit)="soumettre()" class="flex flex-col flex-1 min-h-0">
+
+    <div class="flex-1 min-h-0 overflow-y-auto py-4 px-2 space-y-4">
+      @if (messageErreur()) {
+        <div class="rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-xs font-medium text-destructive">
+          {{ messageErreur() }}
+        </div>
+      }
+
+      <!-- Bloc 1 : Identité & Type de contrat -->
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div class="space-y-1">
+          <label class="block text-xs font-medium text-foreground">
+            Nom de famille <span class="text-destructive">*</span>
+          </label>
+          <input
+            hlmInput
+            type="text"
+            formControlName="nom"
+            placeholder="Ex: ANDRIANARISOA"
+          />
+          @if (form.get('nom')?.invalid && form.get('nom')?.touched) {
+            <span class="text-[11px] text-destructive">Le nom est requis (max 100 car.).</span>
+          }
+        </div>
+
+        <div class="space-y-1">
+          <label class="block text-xs font-medium text-foreground">Prénom(s)</label>
+          <input
+            hlmInput
+            type="text"
+            formControlName="prenom"
+            placeholder="Ex: Hery Tiana"
+          />
+        </div>
+
+        <div class="space-y-1">
+          <label class="block text-xs font-medium text-foreground">
+            Type de contrat <span class="text-destructive">*</span>
+          </label>
+          <hlm-select formControlName="typeContrat" placeholder="Contrat">
+            <hlm-select-trigger class="w-full">
+              <hlm-select-value />
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              <hlm-select-group>
+                <hlm-select-item value="titulaire">Titulaire</hlm-select-item>
+                <hlm-select-item value="vacataire">Vacataire</hlm-select-item>
+              </hlm-select-group>
+            </hlm-select-content>
+          </hlm-select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div class="space-y-1">
+          <label class="block text-xs font-medium text-foreground">
+            Numéro CIN <span class="text-destructive">*</span>
+          </label>
+          <input
+            hlmInput
+            type="text"
+            formControlName="numeroCin"
+            placeholder="101 231 045 812"
+          />
+          @if (form.get('numeroCin')?.invalid && form.get('numeroCin')?.touched) {
+            <span class="text-[11px] text-destructive">CIN requis (max 17 car.).</span>
+          }
+        </div>
+
+        <div class="space-y-1">
+          <label class="block text-xs font-medium text-foreground">
+            Date de naissance <span class="text-destructive">*</span>
+          </label>
+          <input
+            hlmInput
+            type="date"
+            formControlName="dateNaissance"
+          />
+          @if (form.get('dateNaissance')?.invalid && form.get('dateNaissance')?.touched) {
+            <span class="text-[11px] text-destructive">Date requise.</span>
+          }
+        </div>
+
+        <div class="space-y-1">
+          <label class="block text-xs font-medium text-foreground">
+            Lieu de naissance <span class="text-destructive">*</span>
+          </label>
+          <input
+            hlmInput
+            type="text"
+            formControlName="lieuNaissance"
+            placeholder="Antananarivo"
+          />
+          @if (form.get('lieuNaissance')?.invalid && form.get('lieuNaissance')?.touched) {
+            <span class="text-[11px] text-destructive">Lieu requis.</span>
+          }
+        </div>
+      </div>
+
+      <hlm-separator />
+
+      <!-- Bloc 2 : Coordonnées de contact -->
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div class="space-y-1">
+          <label class="block text-xs font-medium text-foreground">
+            Téléphone <span class="text-destructive">*</span>
+          </label>
+          <input
+            hlmInput
+            type="tel"
+            formControlName="numeroTelephone"
+            placeholder="+261 34 00 000 00"
+          />
+          @if (form.get('numeroTelephone')?.invalid && form.get('numeroTelephone')?.touched) {
+            <span class="text-[11px] text-destructive">Téléphone requis.</span>
+          }
+        </div>
+
+        <div class="space-y-1">
+          <label class="block text-xs font-medium text-foreground">Email institutionnel</label>
+          <input
+            hlmInput
+            type="email"
+            formControlName="email"
+            placeholder="nom@univ.mg"
+          />
+          @if (form.get('email')?.invalid && form.get('email')?.touched) {
+            <span class="text-[11px] text-destructive">Email invalide.</span>
+          }
+        </div>
+      </div>
+    </div>
+
+    <hlm-separator class="shrink-0" />
+
+    <!-- Pied de page & Actions fixes -->
+    <div hlmDialogFooter class="shrink-0 flex items-center justify-end gap-2 pt-4">
+      <button
+        hlmBtn
+        variant="outline"
+        size="sm"
+        type="button"
+        (click)="fermer()"
+        [disabled]="isSubmitting()"
+      >
+        Annuler
+      </button>
+
+      <button
+        hlmBtn
+        variant="default"
+        size="sm"
+        type="submit"
+        [disabled]="isSubmitting()"
+        class="gap-1.5 font-semibold"
+      >
+        @if (isSubmitting()) {
+          <ng-icon name="lucideLoader2" class="animate-spin" size="0.95rem" />
+          <span>Enregistrement...</span>
+        } @else {
+          <ng-icon name="lucideSave" size="0.95rem" />
+          <span>{{ isEdition ? 'Enregistrer les modifications' : 'Créer le professeur' }}</span>
+        }
+      </button>
+    </div>
+
+  </form>
+
+</div>
