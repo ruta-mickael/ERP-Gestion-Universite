@@ -1,6 +1,6 @@
 <hlm-dialog-header>
   <div class="flex items-center gap-3">
-    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
       <ng-icon name="lucideCalendar" size="1.1rem" />
     </div>
     <div>
@@ -16,7 +16,7 @@
 
 <form [formGroup]="form" (ngSubmit)="soumettre()" class="space-y-4 py-3 mx-2">
   @if (errorMessage()) {
-    <div class="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+    <div class="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
       {{ errorMessage() }}
     </div>
   }
@@ -73,7 +73,7 @@
 
   @if (!isEditMode) {
     <label
-      class="flex items-center gap-2.5 rounded-lg border border-border bg-muted/30 px-3 py-2.5 cursor-pointer"
+      class="flex items-center gap-2.5 rounded-md border border-border bg-muted/30 px-3 py-2.5 cursor-pointer"
     >
       <input
         type="checkbox"
