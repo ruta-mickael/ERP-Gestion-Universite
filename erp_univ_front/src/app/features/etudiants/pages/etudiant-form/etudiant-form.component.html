@@ -27,14 +27,14 @@
   </div>
 
   @if (errorMessage()) {
-    <div class="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive">
+    <div class="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive">
       {{ errorMessage() }}
     </div>
   }
 
   @if (isLoadingData()) {
     <div class="space-y-4">
-      <div class="rounded-xl border border-border bg-card p-6 space-y-4">
+      <div class="rounded-lg border border-border bg-card p-6 space-y-4">
         <hlm-skeleton class="h-5 w-48" />
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <hlm-skeleton class="h-9 w-full" />
@@ -49,9 +49,9 @@
       <!-- ======================================================== -->
       <!-- SECTION 1 : IDENTITÉ & ÉTAT CIVIL                        -->
       <!-- ======================================================== -->
-      <div hlmCard class="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-2xs space-y-5">
+      <div hlmCard class="rounded-lg border border-border bg-card p-5 sm:p-6 shadow-2xs space-y-5">
         <div class="flex items-center gap-2.5">
-          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <div class="flex h-8 w-8 items-center justify-center rounded-md bg-primary/10 text-primary">
             <ng-icon name="lucideUser" size="1rem" />
           </div>
           <div>
@@ -145,9 +145,9 @@
       <!-- ======================================================== -->
       <!-- SECTION 2 : COORDONNÉES                                  -->
       <!-- ======================================================== -->
-      <div hlmCard class="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-2xs space-y-5">
+      <div hlmCard class="rounded-lg border border-border bg-card p-5 sm:p-6 shadow-2xs space-y-5">
         <div class="flex items-center gap-2.5">
-          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+          <div class="flex h-8 w-8 items-center justify-center rounded-md bg-emerald-50 text-emerald-700">
             <ng-icon name="lucideMail" size="1rem" />
           </div>
           <div>
@@ -200,10 +200,10 @@
       <!-- SECTION 3 : PARENTS / TUTEURS (Création)                 -->
       <!-- ======================================================== -->
       @if (!isEditMode()) {
-        <div hlmCard class="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-2xs space-y-5">
+        <div hlmCard class="rounded-lg border border-border bg-card p-5 sm:p-6 shadow-2xs space-y-5">
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
-              <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+              <div class="flex h-8 w-8 items-center justify-center rounded-md bg-indigo-50 text-indigo-700">
                 <ng-icon name="lucideUsersRound" size="1rem" />
               </div>
               <div>
@@ -234,7 +234,7 @@
               @for (parentGroup of parentsArray.controls; track $index) {
                 <div
                   [formGroupName]="$index"
-                  class="rounded-xl border border-border bg-muted/20 p-4 space-y-4"
+                  class="rounded-lg border border-border bg-muted/20 p-4 space-y-4"
                 >
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-xs font-semibold text-foreground">

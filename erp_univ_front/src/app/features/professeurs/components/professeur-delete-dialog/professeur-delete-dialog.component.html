@@ -1,7 +1,7 @@
 <div class="space-y-4">
   <div hlmDialogHeader class="space-y-2">
     <div class="flex items-center gap-3">
-      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive border border-destructive/20">
+      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-destructive/10 text-destructive border border-destructive/20">
         <ng-icon name="lucideTrash2" size="1.2rem" />
       </div>
       <div>
@@ -21,12 +21,12 @@
     ({{ professeur?.matricule }}) ?
   </p>
 
-  <div class="rounded-lg bg-destructive/10 border border-destructive/20 p-2.5 text-xs text-destructive">
+  <div class="rounded-md bg-destructive/10 border border-destructive/20 p-2.5 text-xs text-destructive">
     Cette action est irréversible et retirera ce professeur de l'annuaire académique.
   </div>
 
   @if (errorMessage()) {
-    <div class="rounded-lg bg-destructive/10 border border-destructive/20 p-2.5 text-xs text-destructive font-medium">
+    <div class="rounded-md bg-destructive/10 border border-destructive/20 p-2.5 text-xs text-destructive font-medium">
       {{ errorMessage() }}
     </div>
   }
