@@ -1,0 +1,89 @@
+<hlm-dialog-header>
+  <div class="flex items-center gap-3">
+    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+      <ng-icon name="lucideGitBranch" size="1.1rem" />
+    </div>
+    <div>
+      <h2 hlmDialogTitle class="text-base font-semibold">Associer Filière & Niveau</h2>
+      <p hlmDialogDescription class="text-xs text-muted-foreground">
+        Créez un parcours académique ouvert aux inscriptions.
+      </p>
+    </div>
+  </div>
+</hlm-dialog-header>
+
+<form [formGroup]="form" (ngSubmit)="soumettre()" class="space-y-4 py-3 mx-2">
+  @if (errorMessage()) {
+    <div class="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <div class="space-y-1.5">
+    <label class="text-xs font-medium text-foreground">
+      Filière <span class="text-destructive">*</span>
+    </label>
+    <hlm-select
+      [value]="form.controls.filiereId.value"
+      (valueChange)="definirFiliere($event)"
+      class="w-full"
+    >
+      <hlm-select-trigger class="w-full h-9 text-xs">
+        <hlm-select-value>{{ nomFiliere(form.controls.filiereId.value) }}</hlm-select-value>
+      </hlm-select-trigger>
+      <hlm-select-content *hlmSelectPortal>
+        @for (f of service.filieres(); track f.id) {
+          <hlm-select-item [value]="f.id">{{ f.code }} — {{ f.nom }}</hlm-select-item>
+        }
+      </hlm-select-content>
+    </hlm-select>
+  </div>
+
+  <div class="space-y-1.5">
+    <label class="text-xs font-medium text-foreground">
+      Niveau <span class="text-destructive">*</span>
+    </label>
+    <hlm-select
+      [value]="form.controls.niveauId.value"
+      (valueChange)="definirNiveau($event)"
+      class="w-full"
+    >
+      <hlm-select-trigger class="w-full h-9 text-xs">
+        <hlm-select-value>{{ nomNiveau(form.controls.niveauId.value) }}</hlm-select-value>
+      </hlm-select-trigger>
+      <hlm-select-content *hlmSelectPortal>
+        @for (n of service.niveaux(); track n.id) {
+          <hlm-select-item [value]="n.id">{{ n.code }} — {{ n.nom }}</hlm-select-item>
+        }
+      </hlm-select-content>
+    </hlm-select>
+  </div>
+
+  <div class="space-y-1.5">
+    <label for="libelleAffiche" class="text-xs font-medium text-foreground">
+      Libellé affiché <span class="text-muted-foreground font-normal">(optionnel)</span>
+    </label>
+    <input
+      hlmInput
+      id="libelleAffiche"
+      formControlName="libelleAffiche"
+      placeholder="Ex: GL - Licence 3"
+      class="w-full"
+    />
+  </div>
+
+  <hlm-dialog-footer class="flex-row justify-end gap-2 pt-2">
+    <button type="button" hlmBtn variant="outline" [disabled]="isSubmitting()" (click)="fermer()">
+      Annuler
+    </button>
+    <button type="submit" hlmBtn [disabled]="isSubmitting()">
+      @if (isSubmitting()) {
+        <ng-icon name="lucideLoader2" class="h-4 w-4 animate-spin" />
+        <span>Association...</span>
+      } @else {
+        <ng-icon name="lucideSave" class="h-4 w-4" />
+        <span>Associer</span>
+      }
+    </button>
+  </hlm-dialog-footer>
+</form>

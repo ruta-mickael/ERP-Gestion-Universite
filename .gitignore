@@ -1,0 +1,14 @@
+# Build & test artifacts (.NET)
+**/[Bb]in/
+**/[Oo]bj/
+[Tt]est[Rr]esult*/
+coverage*.json
+coverage*.xml
+coverage*.info
+
+# IDE & OS
+.vs/
+*.user
+*.suo
+.DS_Store
+Thumbs.db

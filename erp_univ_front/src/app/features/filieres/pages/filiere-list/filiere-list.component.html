@@ -1,0 +1,373 @@
+<div class="space-y-6 w-full max-w-full min-w-0 pb-16 sm:pb-0">
+  <!-- ======================================================== -->
+  <!-- 1. CARTES KPI                                            -->
+  <!-- ======================================================== -->
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 w-full min-w-0">
+    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-muted-foreground">Filières</span>
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <ng-icon name="lucideBookOpen" size="1.1rem" />
+        </div>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-bold tracking-tight text-foreground">
+          {{ service.kpiTotalFilieres() }}
+        </span>
+        <span class="text-[11px] font-medium text-muted-foreground">Mentions</span>
+      </div>
+      <div class="mt-2 text-[11px] text-muted-foreground">
+        <span>Catalogue de formation</span>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-muted-foreground">Niveaux</span>
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+          <ng-icon name="lucideLayers" size="1.1rem" />
+        </div>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-bold tracking-tight text-foreground">
+          {{ service.kpiTotalNiveaux() }}
+        </span>
+        <span class="text-[11px] font-medium text-muted-foreground">Grades</span>
+      </div>
+      <div class="mt-2 text-[11px] text-muted-foreground">
+        <span>Licence, Master & Doctorat</span>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-muted-foreground">Parcours Ouverts</span>
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+          <ng-icon name="lucideGitBranch" size="1.1rem" />
+        </div>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-bold tracking-tight text-emerald-600">
+          {{ service.kpiTotalAssociations() }}
+        </span>
+        <span class="text-[11px] font-medium text-muted-foreground">Associations</span>
+      </div>
+      <div class="mt-2 text-[11px] text-muted-foreground">
+        <span>Couples Filière × Niveau</span>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-muted-foreground">Couverture</span>
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+          <ng-icon name="lucideSparkles" size="1.1rem" />
+        </div>
+      </div>
+      <div class="mt-2 flex items-baseline gap-2">
+        <span class="text-2xl font-bold tracking-tight text-foreground">
+          {{ service.kpiMoyenneNiveauxParFiliere() }}
+        </span>
+        <span class="text-[11px] font-medium text-muted-foreground">Niveaux / filière</span>
+      </div>
+      <div class="mt-2 text-[11px] text-muted-foreground">
+        <span>Moyenne par mention</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 2. BARRE STICKY : RECHERCHE + ONGLETS + ACTION           -->
+  <!-- ======================================================== -->
+  <div class="sticky -top-4.5 z-10 bg-background/95 backdrop-blur-xs py-2 sm:my-2">
+    <div
+      class="flex items-center justify-between gap-2.5 rounded-xl border border-border bg-card p-3 sm:px-4 sm:py-3 shadow-2xs w-full min-w-0"
+    >
+      <div class="flex flex-1 items-center gap-2 min-w-0">
+        <!-- Recherche -->
+        <div class="relative flex-1 min-w-[140px] sm:max-w-60 xl:max-w-72">
+          <ng-icon
+            name="lucideSearch"
+            class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+            size="0.95rem"
+          />
+          <input
+            hlmInput
+            type="search"
+            placeholder="Code, nom, cycle..."
+            [value]="termeRecherche()"
+            (input)="onRechercheInput($event)"
+            class="w-full pl-8 text-xs focus-visible:border-[#93C5FD] focus-visible:ring-[#EFF6FF]"
+          />
+        </div>
+
+        <!-- Onglets Structure Académique -->
+        <div
+          class="inline-flex h-8 items-center gap-0.5 rounded-lg border border-border p-0.5 bg-muted/40 shrink-0"
+        >
+          <button
+            type="button"
+            (click)="changerOnglet('filieres')"
+            [class]="
+              ongletActif() === 'filieres'
+                ? 'bg-[#EFF6FF] text-[#172554] font-semibold shadow-xs shadow-[#DBEAFE]'
+                : 'text-muted-foreground hover:text-foreground hover:bg-background/60'
+            "
+            class="h-full inline-flex items-center justify-center leading-none px-2.5 text-xs rounded-md transition-all"
+          >
+            Filières
+          </button>
+          <button
+            type="button"
+            (click)="changerOnglet('niveaux')"
+            [class]="
+              ongletActif() === 'niveaux'
+                ? 'bg-[#EFF6FF] text-[#172554] font-semibold shadow-xs shadow-[#DBEAFE]'
+                : 'text-muted-foreground hover:text-foreground hover:bg-background/60'
+            "
+            class="h-full inline-flex items-center justify-center leading-none px-2.5 text-xs rounded-md transition-all"
+          >
+            Niveaux
+          </button>
+          <button
+            type="button"
+            (click)="changerOnglet('parcours')"
+            [class]="
+              ongletActif() === 'parcours'
+                ? 'bg-[#EFF6FF] text-[#172554] font-semibold shadow-xs shadow-[#DBEAFE]'
+                : 'text-muted-foreground hover:text-foreground hover:bg-background/60'
+            "
+            class="h-full inline-flex items-center justify-center leading-none px-2.5 text-xs rounded-md transition-all"
+          >
+            Parcours
+          </button>
+        </div>
+
+        @if (termeRecherche().trim().length > 0) {
+          <button
+            type="button"
+            hlmBtn
+            variant="ghost"
+            size="icon-sm"
+            (click)="reinitialiserRecherche()"
+            title="Effacer la recherche"
+            class="shrink-0 text-muted-foreground hover:text-foreground"
+          >
+            <ng-icon name="lucideRotateCcw" size="0.95rem" />
+          </button>
+        }
+      </div>
+
+      <button
+        type="button"
+        hlmBtn
+        (click)="actionPrincipale()"
+        class="hidden sm:inline-flex shrink-0"
+      >
+        <ng-icon name="lucidePlus" size="0.95rem" />
+        <span>{{ labelActionPrincipale() }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 3. CONTENU PAR ONGLET                                    -->
+  <!-- ======================================================== -->
+  @if (ongletActif() === 'filieres') {
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 mt-4">
+      @for (filiere of filieresFiltrees(); track filiere.id) {
+        <div
+          hlmCard
+          class="flex flex-col justify-between rounded-xl border border-border bg-card p-5 shadow-2xs hover:border-primary/40 transition-colors"
+        >
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <div
+                  class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 font-mono text-xs font-bold text-primary"
+                >
+                  {{ filiere.code }}
+                </div>
+                <div class="min-w-0">
+                  <h3 class="truncate text-sm font-semibold text-foreground">{{ filiere.nom }}</h3>
+                  <p class="text-[11px] text-muted-foreground">
+                    {{ service.niveauxPourFiliere(filiere.id).length }} niveau(x) associé(s)
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <p class="mt-3 text-xs text-muted-foreground line-clamp-2 min-h-[32px]">
+              {{ filiere.description || 'Aucune description renseignée.' }}
+            </p>
+
+            <!-- Chips des niveaux associés -->
+            <div class="mt-3 flex flex-wrap gap-1.5">
+              @for (niv of service.niveauxPourFiliere(filiere.id); track niv.id) {
+                <span
+                  hlmBadge
+                  variant="outline"
+                  class="border-primary/20 bg-primary/5 text-primary text-[10px] font-semibold"
+                >
+                  {{ niv.code }}
+                </span>
+              } @empty {
+                <span class="text-[11px] italic text-muted-foreground">
+                  Aucun niveau associé
+                </span>
+              }
+            </div>
+          </div>
+
+          <div class="mt-4 flex items-center justify-between gap-2 border-t border-border pt-3">
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              (click)="ouvrirModificationFiliere(filiere)"
+            >
+              <ng-icon name="lucidePencil" size="0.85rem" />
+              <span>Modifier</span>
+            </button>
+
+            <button
+              type="button"
+              hlmBtn
+              variant="ghost"
+              (click)="ouvrirAssociation(filiere.id)"
+            >
+              <ng-icon name="lucidePlus" size="0.85rem" />
+              <span>Associer niveau</span>
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  } @else if (ongletActif() === 'niveaux') {
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 mt-4">
+      @for (niveau of niveauxFiltres(); track niveau.id) {
+        <div
+          hlmCard
+          class="flex flex-col justify-between rounded-xl border border-border bg-card p-5 shadow-2xs hover:border-primary/40 transition-colors"
+        >
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <div
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 font-mono text-xs font-bold text-indigo-700"
+              >
+                {{ niveau.code }}
+              </div>
+              <div>
+                <h3 class="text-sm font-semibold text-foreground">{{ niveau.nom }}</h3>
+                <p class="text-[11px] text-muted-foreground">Ordre : {{ niveau.ordre }}</p>
+              </div>
+            </div>
+
+            <span
+              hlmBadge
+              variant="outline"
+              [class]="classeBadgeCycle(niveau.cycle) + ' text-[11px] font-medium'"
+            >
+              {{ niveau.cycle }}
+            </span>
+          </div>
+
+          <div class="mt-4 flex items-center justify-end gap-1.5 border-t border-border pt-3">
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              (click)="ouvrirModificationNiveau(niveau)"
+            >
+              <ng-icon name="lucidePencil" size="0.85rem" />
+              <span>Modifier</span>
+            </button>
+            <button
+              type="button"
+              hlmBtn
+              variant="ghost"
+              size="icon-sm"
+              title="Supprimer ce niveau"
+              class="text-destructive hover:text-destructive hover:bg-destructive/10"
+              (click)="supprimerNiveau(niveau)"
+            >
+              <ng-icon name="lucideTrash2" size="0.9rem" />
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <!-- ONGLET PARCOURS (FiliereNiveau) -->
+    <div class="rounded-xl border border-border bg-card shadow-2xs overflow-hidden mt-4">
+      <div class="overflow-x-auto">
+        <table hlmTable class="w-full">
+          <thead hlmTHead>
+            <tr hlmTableRow class="bg-muted/40 hover:bg-muted/40">
+              <th hlmTh class="w-[34%]">Libellé du parcours</th>
+              <th hlmTh class="w-[28%]">Filière</th>
+              <th hlmTh class="w-[24%]">Niveau</th>
+              <th hlmTh class="w-[14%] text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody hlmTBody>
+            @for (row of parcoursFiltres(); track row.item.id) {
+              <tr hlmTableRow>
+                <td hlmTd>
+                  <span class="text-sm font-semibold text-foreground">
+                    {{
+                      row.item.libelleAffiche ||
+                        (row.filiere?.code + ' - ' + row.niveau?.nom)
+                    }}
+                  </span>
+                </td>
+                <td hlmTd>
+                  <div class="flex items-center gap-2">
+                    <span class="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[11px] font-bold text-primary">
+                      {{ row.filiere?.code || '-' }}
+                    </span>
+                    <span class="text-xs text-foreground truncate">{{ row.filiere?.nom }}</span>
+                  </div>
+                </td>
+                <td hlmTd>
+                  <div class="flex items-center gap-2">
+                    <span class="rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[11px] font-bold text-indigo-700">
+                      {{ row.niveau?.code || '-' }}
+                    </span>
+                    <span class="text-xs text-muted-foreground">{{ row.niveau?.nom }}</span>
+                  </div>
+                </td>
+                <td hlmTd class="text-right">
+                  <button
+                    type="button"
+                    hlmBtn
+                    variant="ghost"
+                    size="icon-sm"
+                    title="Dissocier"
+                    class="text-destructive hover:text-destructive hover:bg-destructive/10"
+                    (click)="dissocier(row.item)"
+                  >
+                    <ng-icon name="lucideLink2Off" size="0.9rem" />
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- FAB Mobile -->
+  <button
+    type="button"
+    hlmBtn
+    size="icon-lg"
+    (click)="actionPrincipale()"
+    [attr.aria-label]="labelActionPrincipale()"
+    [title]="labelActionPrincipale()"
+    class="sm:hidden fixed bottom-5 right-5 z-20 rounded-full shadow-lg"
+  >
+    <ng-icon name="lucidePlus" size="1.25rem" />
+  </button>
+</div>

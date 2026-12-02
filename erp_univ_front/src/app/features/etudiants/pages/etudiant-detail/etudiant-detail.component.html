@@ -1,0 +1,213 @@
+<div class="mx-auto max-w-4xl space-y-6 pb-10">
+  <!-- Barre d'actions supérieure -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <a routerLink="/etudiants" hlmBtn variant="outline">
+      <ng-icon name="lucideArrowLeft" size="0.95rem" />
+      <span>Retour à la liste</span>
+    </a>
+
+    @if (etudiant(); as e) {
+      <div class="flex items-center gap-2">
+        <a [routerLink]="['/etudiants', e.id, 'modifier']" hlmBtn variant="outline">
+          <ng-icon name="lucidePencil" size="0.9rem" />
+          <span>Modifier</span>
+        </a>
+        <button type="button" hlmBtn variant="destructive" (click)="ouvrirSuppression()">
+          <ng-icon name="lucideTrash2" size="0.9rem" />
+          <span>Supprimer</span>
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (isLoading()) {
+    <div class="space-y-4">
+      <div class="rounded-xl border border-border bg-card p-6 space-y-4">
+        <div class="flex items-center gap-4">
+          <hlm-skeleton class="h-16 w-16 rounded-full" />
+          <div class="space-y-2 flex-1">
+            <hlm-skeleton class="h-5 w-56" />
+            <hlm-skeleton class="h-4 w-36" />
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <hlm-skeleton class="h-44 rounded-xl" />
+        <hlm-skeleton class="h-44 rounded-xl" />
+      </div>
+    </div>
+  } @else if (errorMessage()) {
+    <div class="rounded-xl border border-destructive/30 bg-destructive/10 p-6 text-center space-y-3">
+      <p class="text-sm font-medium text-destructive">{{ errorMessage() }}</p>
+      <a routerLink="/etudiants" hlmBtn variant="outline">Revenir à l'annuaire</a>
+    </div>
+  } @else if (etudiant(); as e) {
+    <!-- En-tête du dossier étudiant -->
+    <div hlmCard class="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-2xs">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4 min-w-0">
+          <div
+            class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary/10 text-lg font-bold text-primary"
+          >
+            {{ initiales(e) }}
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-lg font-bold text-foreground truncate">
+                {{ e.nom }} {{ e.prenom ?? '' }}
+              </h2>
+              <span
+                hlmBadge
+                variant="outline"
+                [class]="classeBadgeStatut(e.statut) + ' text-xs font-medium'"
+              >
+                {{ libelleStatut(e.statut) }}
+              </span>
+            </div>
+            <div class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+              <span class="font-mono font-semibold text-foreground bg-muted px-2 py-0.5 rounded">
+                {{ e.matricule }}
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <ng-icon name="lucideGraduationCap" size="0.9rem" class="text-primary" />
+                {{ e.filiere || 'Tronc commun' }}
+                @if (e.niveau) {
+                  <span>· {{ e.niveau }}</span>
+                }
+              </span>
+              @if (age() !== null) {
+                <span>{{ age() }} ans</span>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grille État civil & Coordonnées -->
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <!-- État civil -->
+      <div hlmCard class="rounded-xl border border-border bg-card p-5 shadow-2xs space-y-4">
+        <div class="flex items-center gap-2">
+          <ng-icon name="lucideUser" size="1rem" class="text-primary" />
+          <h3 class="text-sm font-semibold text-foreground">État civil & Identité</h3>
+        </div>
+        <hlm-separator />
+        <dl class="space-y-3 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <dt class="text-muted-foreground flex items-center gap-1.5">
+              <ng-icon name="lucideCalendar" size="0.85rem" />
+              <span>Date de naissance</span>
+            </dt>
+            <dd class="font-medium text-foreground">{{ e.dateNaissance | date: 'dd/MM/yyyy' }}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <dt class="text-muted-foreground flex items-center gap-1.5">
+              <ng-icon name="lucideMapPin" size="0.85rem" />
+              <span>Lieu de naissance</span>
+            </dt>
+            <dd class="font-medium text-foreground">{{ e.lieuNaissance }}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <dt class="text-muted-foreground flex items-center gap-1.5">
+              <ng-icon name="lucideCreditCard" size="0.85rem" />
+              <span>Numéro CIN</span>
+            </dt>
+            <dd class="font-mono font-medium text-foreground">
+              {{ e.numeroCin || 'Non renseigné' }}
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Coordonnées -->
+      <div hlmCard class="rounded-xl border border-border bg-card p-5 shadow-2xs space-y-4">
+        <div class="flex items-center gap-2">
+          <ng-icon name="lucideMail" size="1rem" class="text-emerald-600" />
+          <h3 class="text-sm font-semibold text-foreground">Coordonnées</h3>
+        </div>
+        <hlm-separator />
+        <dl class="space-y-3 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <dt class="text-muted-foreground flex items-center gap-1.5">
+              <ng-icon name="lucideMail" size="0.85rem" />
+              <span>Email</span>
+            </dt>
+            <dd class="font-medium text-foreground truncate">{{ e.email }}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <dt class="text-muted-foreground flex items-center gap-1.5">
+              <ng-icon name="lucidePhone" size="0.85rem" />
+              <span>Téléphone</span>
+            </dt>
+            <dd class="font-medium text-foreground">{{ e.numeroTelephone }}</dd>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <dt class="text-muted-foreground">Dernière mise à jour</dt>
+            <dd class="font-medium text-muted-foreground">
+              {{ e.dateModification | date: 'dd/MM/yyyy à HH:mm' }}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Parents & Tuteurs -->
+    <div hlmCard class="rounded-xl border border-border bg-card p-5 shadow-2xs space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <ng-icon name="lucideUsersRound" size="1rem" class="text-indigo-600" />
+          <h3 class="text-sm font-semibold text-foreground">Parents & Tuteurs légaux</h3>
+        </div>
+        <span hlmBadge variant="outline" class="text-[11px]">
+          {{ e.parents.length }} contact{{ e.parents.length > 1 ? 's' : '' }}
+        </span>
+      </div>
+      <hlm-separator />
+
+      @if (e.parents.length === 0) {
+        <p class="text-xs text-muted-foreground italic py-2">
+          Aucun parent ou tuteur enregistré pour cet étudiant.
+        </p>
+      } @else {
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          @for (p of e.parents; track $index) {
+            <div class="rounded-xl border border-border bg-muted/20 p-4 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="text-sm font-semibold text-foreground">
+                    {{ p.nom }} {{ p.prenom ?? '' }}
+                  </p>
+                  <p class="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
+                    <ng-icon name="lucideBriefcase" size="0.8rem" />
+                    <span>{{ p.profession }}</span>
+                  </p>
+                </div>
+                <span
+                  hlmBadge
+                  variant="outline"
+                  class="border-indigo-200 bg-indigo-50 text-indigo-700 text-[11px]"
+                >
+                  {{ libelleRoleParent(p.role) }}
+                </span>
+              </div>
+
+              <div class="space-y-1 pt-1 text-xs text-muted-foreground">
+                <div class="flex items-center gap-1.5 text-foreground">
+                  <ng-icon name="lucidePhone" size="0.8rem" class="text-muted-foreground" />
+                  <span>{{ p.numeroTelephone }}</span>
+                </div>
+                @if (p.email) {
+                  <div class="flex items-center gap-1.5 truncate">
+                    <ng-icon name="lucideMail" size="0.8rem" />
+                    <span class="truncate">{{ p.email }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>
