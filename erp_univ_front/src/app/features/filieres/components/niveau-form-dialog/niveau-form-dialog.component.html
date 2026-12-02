@@ -1,0 +1,102 @@
+<hlm-dialog-header>
+  <div class="flex items-center gap-3">
+    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+      <ng-icon name="lucideLayers" size="1.1rem" />
+    </div>
+    <div>
+      <h2 hlmDialogTitle class="text-base font-semibold">
+        {{ isEditMode ? 'Modifier le niveau' : 'Nouveau niveau' }}
+      </h2>
+      <p hlmDialogDescription class="text-xs text-muted-foreground">
+        Configurez le code, le cycle et l'ordre de progression.
+      </p>
+    </div>
+  </div>
+</hlm-dialog-header>
+
+<form [formGroup]="form" (ngSubmit)="soumettre()" class="space-y-4 py-3 mx-2">
+  @if (errorMessage()) {
+    <div class="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div class="space-y-1.5">
+      <label for="nivCode" class="text-xs font-medium text-foreground">
+        Code <span class="text-destructive">*</span>
+      </label>
+      <input
+        hlmInput
+        id="nivCode"
+        formControlName="code"
+        placeholder="Ex: L1"
+        class="w-full uppercase"
+      />
+    </div>
+
+    <div class="space-y-1.5">
+      <label for="nivOrdre" class="text-xs font-medium text-foreground">
+        Ordre <span class="text-destructive">*</span>
+      </label>
+      <input
+        hlmInput
+        id="nivOrdre"
+        type="number"
+        min="1"
+        formControlName="ordre"
+        class="w-full"
+      />
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div class="space-y-1.5">
+      <label for="nivNom" class="text-xs font-medium text-foreground">
+        Intitulé <span class="text-destructive">*</span>
+      </label>
+      <input
+        hlmInput
+        id="nivNom"
+        formControlName="nom"
+        placeholder="Ex: Licence 1"
+        class="w-full"
+      />
+    </div>
+
+    <div class="space-y-1.5">
+      <label class="text-xs font-medium text-foreground">
+        Cycle <span class="text-destructive">*</span>
+      </label>
+      <hlm-select
+        [value]="form.controls.cycle.value"
+        (valueChange)="definirCycle($event)"
+        class="w-full"
+      >
+        <hlm-select-trigger class="w-full h-9 text-xs">
+          <hlm-select-value>{{ form.controls.cycle.value }}</hlm-select-value>
+        </hlm-select-trigger>
+        <hlm-select-content *hlmSelectPortal>
+          @for (c of cycles; track c) {
+            <hlm-select-item [value]="c">{{ c }}</hlm-select-item>
+          }
+        </hlm-select-content>
+      </hlm-select>
+    </div>
+  </div>
+
+  <hlm-dialog-footer class="flex-row justify-end gap-2 pt-2">
+    <button type="button" hlmBtn variant="outline" [disabled]="isSubmitting()" (click)="fermer()">
+      Annuler
+    </button>
+    <button type="submit" hlmBtn [disabled]="isSubmitting()">
+      @if (isSubmitting()) {
+        <ng-icon name="lucideLoader2" class="h-4 w-4 animate-spin" />
+        <span>Enregistrement...</span>
+      } @else {
+        <ng-icon name="lucideSave" class="h-4 w-4" />
+        <span>{{ isEditMode ? 'Enregistrer' : 'Créer' }}</span>
+      }
+    </button>
+  </hlm-dialog-footer>
+</form>

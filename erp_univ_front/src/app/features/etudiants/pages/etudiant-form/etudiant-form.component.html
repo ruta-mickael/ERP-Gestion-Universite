@@ -1,0 +1,370 @@
+<div class="mx-auto max-w-4xl space-y-6 pb-10">
+  <!-- Barre d'actions supérieure -->
+  <div class="flex items-center justify-between gap-3">
+    <a
+      [routerLink]="isEditMode() && etudiantId() ? ['/etudiants', etudiantId()] : ['/etudiants']"
+      hlmBtn
+      variant="outline"
+    >
+      <ng-icon name="lucideArrowLeft" size="0.95rem" />
+      <span>Retour</span>
+    </a>
+
+    <button
+      type="button"
+      hlmBtn
+      [disabled]="isSubmitting() || isLoadingData()"
+      (click)="soumettre()"
+    >
+      @if (isSubmitting()) {
+        <ng-icon name="lucideLoader2" size="0.95rem" class="animate-spin" />
+        <span>Enregistrement...</span>
+      } @else {
+        <ng-icon name="lucideSave" size="0.95rem" />
+        <span>{{ isEditMode() ? 'Enregistrer les modifications' : "Créer l'étudiant" }}</span>
+      }
+    </button>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  @if (isLoadingData()) {
+    <div class="space-y-4">
+      <div class="rounded-xl border border-border bg-card p-6 space-y-4">
+        <hlm-skeleton class="h-5 w-48" />
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <hlm-skeleton class="h-9 w-full" />
+          <hlm-skeleton class="h-9 w-full" />
+          <hlm-skeleton class="h-9 w-full" />
+          <hlm-skeleton class="h-9 w-full" />
+        </div>
+      </div>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="soumettre()" class="space-y-6">
+      <!-- ======================================================== -->
+      <!-- SECTION 1 : IDENTITÉ & ÉTAT CIVIL                        -->
+      <!-- ======================================================== -->
+      <div hlmCard class="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-2xs space-y-5">
+        <div class="flex items-center gap-2.5">
+          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <ng-icon name="lucideUser" size="1rem" />
+          </div>
+          <div>
+            <h2 class="text-sm font-semibold text-foreground">Identité & État civil</h2>
+            <p class="text-xs text-muted-foreground">Informations officielles du dossier étudiant</p>
+          </div>
+        </div>
+
+        <hlm-separator />
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <!-- Nom -->
+          <div class="space-y-1.5">
+            <label for="nom" class="text-xs font-medium text-foreground">
+              Nom <span class="text-destructive">*</span>
+            </label>
+            <input
+              hlmInput
+              id="nom"
+              formControlName="nom"
+              placeholder="Ex: RAKOTO"
+              class="w-full"
+            />
+            @if (form.controls.nom.touched && form.controls.nom.invalid) {
+              <p class="text-[11px] text-destructive">Le nom est obligatoire.</p>
+            }
+          </div>
+
+          <!-- Prénom -->
+          <div class="space-y-1.5">
+            <label for="prenom" class="text-xs font-medium text-foreground">Prénom(s)</label>
+            <input
+              hlmInput
+              id="prenom"
+              formControlName="prenom"
+              placeholder="Ex: Jean Michel"
+              class="w-full"
+            />
+          </div>
+
+          <!-- Date de naissance -->
+          <div class="space-y-1.5">
+            <label for="dateNaissance" class="text-xs font-medium text-foreground">
+              Date de naissance <span class="text-destructive">*</span>
+            </label>
+            <input
+              hlmInput
+              id="dateNaissance"
+              type="date"
+              formControlName="dateNaissance"
+              class="w-full"
+            />
+            @if (form.controls.dateNaissance.touched && form.controls.dateNaissance.invalid) {
+              <p class="text-[11px] text-destructive">La date de naissance est obligatoire.</p>
+            }
+          </div>
+
+          <!-- Lieu de naissance -->
+          <div class="space-y-1.5">
+            <label for="lieuNaissance" class="text-xs font-medium text-foreground">
+              Lieu de naissance <span class="text-destructive">*</span>
+            </label>
+            <input
+              hlmInput
+              id="lieuNaissance"
+              formControlName="lieuNaissance"
+              placeholder="Ex: Antananarivo"
+              class="w-full"
+            />
+            @if (form.controls.lieuNaissance.touched && form.controls.lieuNaissance.invalid) {
+              <p class="text-[11px] text-destructive">Le lieu de naissance est obligatoire.</p>
+            }
+          </div>
+
+          <!-- Numéro CIN -->
+          <div class="space-y-1.5 sm:col-span-2">
+            <label for="numeroCin" class="text-xs font-medium text-foreground">
+              Numéro CIN <span class="text-muted-foreground font-normal">(optionnel)</span>
+            </label>
+            <input
+              hlmInput
+              id="numeroCin"
+              formControlName="numeroCin"
+              placeholder="Ex: 101 234 567 890"
+              class="w-full sm:max-w-sm"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- SECTION 2 : COORDONNÉES                                  -->
+      <!-- ======================================================== -->
+      <div hlmCard class="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-2xs space-y-5">
+        <div class="flex items-center gap-2.5">
+          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+            <ng-icon name="lucideMail" size="1rem" />
+          </div>
+          <div>
+            <h2 class="text-sm font-semibold text-foreground">Coordonnées</h2>
+            <p class="text-xs text-muted-foreground">Moyens de contact directs de l'étudiant</p>
+          </div>
+        </div>
+
+        <hlm-separator />
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <!-- Téléphone -->
+          <div class="space-y-1.5">
+            <label for="numeroTelephone" class="text-xs font-medium text-foreground">
+              Téléphone <span class="text-destructive">*</span>
+            </label>
+            <input
+              hlmInput
+              id="numeroTelephone"
+              formControlName="numeroTelephone"
+              placeholder="Ex: +261 34 12 345 67"
+              class="w-full"
+            />
+            @if (form.controls.numeroTelephone.touched && form.controls.numeroTelephone.invalid) {
+              <p class="text-[11px] text-destructive">Le numéro de téléphone est obligatoire.</p>
+            }
+          </div>
+
+          <!-- Email -->
+          <div class="space-y-1.5">
+            <label for="email" class="text-xs font-medium text-foreground">
+              Adresse email <span class="text-destructive">*</span>
+            </label>
+            <input
+              hlmInput
+              id="email"
+              type="email"
+              formControlName="email"
+              placeholder="Ex: etudiant@univ.mg"
+              class="w-full"
+            />
+            @if (form.controls.email.touched && form.controls.email.invalid) {
+              <p class="text-[11px] text-destructive">Veuillez saisir un email valide.</p>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- SECTION 3 : PARENTS / TUTEURS (Création)                 -->
+      <!-- ======================================================== -->
+      @if (!isEditMode()) {
+        <div hlmCard class="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-2xs space-y-5">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+                <ng-icon name="lucideUsersRound" size="1rem" />
+              </div>
+              <div>
+                <h2 class="text-sm font-semibold text-foreground">Parents & Tuteurs</h2>
+                <p class="text-xs text-muted-foreground">Responsables légaux et contacts d'urgence</p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              (click)="ajouterParent('Tuteur')"
+            >
+              <ng-icon name="lucidePlus" size="0.9rem" />
+              <span>Ajouter un contact</span>
+            </button>
+          </div>
+
+          <hlm-separator />
+
+          @if (parentsArray.length === 0) {
+            <p class="text-xs text-muted-foreground italic py-2">
+              Aucun parent ou tuteur ajouté. Vous pouvez en ajouter un ci-dessus.
+            </p>
+          } @else {
+            <div formArrayName="parents" class="space-y-4">
+              @for (parentGroup of parentsArray.controls; track $index) {
+                <div
+                  [formGroupName]="$index"
+                  class="rounded-xl border border-border bg-muted/20 p-4 space-y-4"
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-foreground">
+                      Contact familial #{{ $index + 1 }}
+                    </span>
+                    <button
+                      type="button"
+                      hlmBtn
+                      variant="ghost"
+                      size="icon-sm"
+                      title="Retirer ce contact"
+                      class="text-destructive hover:text-destructive hover:bg-destructive/10"
+                      (click)="supprimerParent($index)"
+                    >
+                      <ng-icon name="lucideTrash2" size="0.9rem" />
+                    </button>
+                  </div>
+
+                  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    <!-- Lien / Rôle -->
+                    <div class="space-y-1.5">
+                      <label class="text-xs font-medium text-foreground">
+                        Lien familial <span class="text-destructive">*</span>
+                      </label>
+                      <hlm-select
+                        [value]="parentGroup.controls.role.value"
+                        (valueChange)="definirRoleParent($index, $event)"
+                        class="w-full"
+                      >
+                        <hlm-select-trigger class="w-full h-9 text-xs">
+                          <hlm-select-value>
+                            {{ libelleRole(parentGroup.controls.role.value) }}
+                          </hlm-select-value>
+                        </hlm-select-trigger>
+                        <hlm-select-content *hlmSelectPortal>
+                          @for (r of rolesDisponibles; track r.valeur) {
+                            <hlm-select-item [value]="r.valeur">{{ r.label }}</hlm-select-item>
+                          }
+                        </hlm-select-content>
+                      </hlm-select>
+                    </div>
+
+                    <!-- Nom -->
+                    <div class="space-y-1.5">
+                      <label class="text-xs font-medium text-foreground">
+                        Nom <span class="text-destructive">*</span>
+                      </label>
+                      <input
+                        hlmInput
+                        formControlName="nom"
+                        placeholder="Nom"
+                        class="w-full"
+                      />
+                    </div>
+
+                    <!-- Prénom -->
+                    <div class="space-y-1.5">
+                      <label class="text-xs font-medium text-foreground">Prénom(s)</label>
+                      <input
+                        hlmInput
+                        formControlName="prenom"
+                        placeholder="Prénom"
+                        class="w-full"
+                      />
+                    </div>
+
+                    <!-- Téléphone -->
+                    <div class="space-y-1.5">
+                      <label class="text-xs font-medium text-foreground">
+                        Téléphone <span class="text-destructive">*</span>
+                      </label>
+                      <input
+                        hlmInput
+                        formControlName="numeroTelephone"
+                        placeholder="+261 32..."
+                        class="w-full"
+                      />
+                    </div>
+
+                    <!-- Profession -->
+                    <div class="space-y-1.5">
+                      <label class="text-xs font-medium text-foreground">
+                        Profession <span class="text-destructive">*</span>
+                      </label>
+                      <input
+                        hlmInput
+                        formControlName="profession"
+                        placeholder="Ex: Enseignant"
+                        class="w-full"
+                      />
+                    </div>
+
+                    <!-- Email -->
+                    <div class="space-y-1.5">
+                      <label class="text-xs font-medium text-foreground">Email (optionnel)</label>
+                      <input
+                        hlmInput
+                        type="email"
+                        formControlName="email"
+                        placeholder="parent@exemple.mg"
+                        class="w-full"
+                      />
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Pied de formulaire -->
+      <div class="flex items-center justify-end gap-2">
+        <a
+          [routerLink]="isEditMode() && etudiantId() ? ['/etudiants', etudiantId()] : ['/etudiants']"
+          hlmBtn
+          variant="outline"
+        >
+          Annuler
+        </a>
+        <button type="submit" hlmBtn [disabled]="isSubmitting()">
+          @if (isSubmitting()) {
+            <ng-icon name="lucideLoader2" size="0.95rem" class="animate-spin" />
+            <span>Enregistrement...</span>
+          } @else {
+            <ng-icon name="lucideSave" size="0.95rem" />
+            <span>{{ isEditMode() ? 'Enregistrer' : 'Inscrire' }}</span>
+          }
+        </button>
+      </div>
+    </form>
+  }
+</div>
