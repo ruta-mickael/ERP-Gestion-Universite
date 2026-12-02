@@ -52,7 +52,7 @@ Generated\ Files/
 TestResult.xml
 nunit-*.xml
 
-# Build Results of an ATL Project
+# Build Results of an ATL Proje.t
 [Dd]ebugPS/
 [Rr]eleasePS/
 dlldata.c
