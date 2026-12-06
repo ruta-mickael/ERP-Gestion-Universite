@@ -22,7 +22,7 @@
 
   @if (isLoading()) {
     <div class="space-y-4">
-      <div class="rounded-xl border border-border bg-card p-6 space-y-4">
+      <div class="rounded-md border border-border bg-card p-6 space-y-4">
         <div class="flex items-center gap-4">
           <hlm-skeleton class="h-16 w-16 rounded-full" />
           <div class="space-y-2 flex-1">
@@ -32,18 +32,18 @@
         </div>
       </div>
       <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <hlm-skeleton class="h-44 rounded-xl" />
-        <hlm-skeleton class="h-44 rounded-xl" />
+        <hlm-skeleton class="h-44 rounded-md" />
+        <hlm-skeleton class="h-44 rounded-md" />
       </div>
     </div>
   } @else if (errorMessage()) {
-    <div class="rounded-xl border border-destructive/30 bg-destructive/10 p-6 text-center space-y-3">
+    <div class="rounded-md border border-destructive/30 bg-destructive/10 p-6 text-center space-y-3">
       <p class="text-sm font-medium text-destructive">{{ errorMessage() }}</p>
       <a routerLink="/etudiants" hlmBtn variant="outline">Revenir à l'annuaire</a>
     </div>
   } @else if (etudiant(); as e) {
     <!-- En-tête du dossier étudiant -->
-    <div hlmCard class="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-2xs">
+    <div hlmCard class="rounded-md border border-border bg-card p-5 sm:p-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-center gap-4 min-w-0">
           <div
@@ -87,7 +87,7 @@
     <!-- Grille État civil & Coordonnées -->
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
       <!-- État civil -->
-      <div hlmCard class="rounded-xl border border-border bg-card p-5 shadow-2xs space-y-4">
+      <div hlmCard class="rounded-md border border-border bg-card p-5 space-y-4">
         <div class="flex items-center gap-2">
           <ng-icon name="lucideUser" size="1rem" class="text-primary" />
           <h3 class="text-sm font-semibold text-foreground">État civil & Identité</h3>
@@ -121,7 +121,7 @@
       </div>
 
       <!-- Coordonnées -->
-      <div hlmCard class="rounded-xl border border-border bg-card p-5 shadow-2xs space-y-4">
+      <div hlmCard class="rounded-md border border-border bg-card p-5 space-y-4">
         <div class="flex items-center gap-2">
           <ng-icon name="lucideMail" size="1rem" class="text-emerald-600" />
           <h3 class="text-sm font-semibold text-foreground">Coordonnées</h3>
@@ -153,7 +153,7 @@
     </div>
 
     <!-- Parents & Tuteurs -->
-    <div hlmCard class="rounded-xl border border-border bg-card p-5 shadow-2xs space-y-4">
+    <div hlmCard class="rounded-md border border-border bg-card p-5 space-y-4">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <ng-icon name="lucideUsersRound" size="1rem" class="text-indigo-600" />
@@ -172,7 +172,7 @@
       } @else {
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           @for (p of e.parents; track $index) {
-            <div class="rounded-xl border border-border bg-muted/20 p-4 space-y-2.5">
+            <div class="rounded-md border border-border bg-muted/20 p-4 space-y-2.5">
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <p class="text-sm font-semibold text-foreground">

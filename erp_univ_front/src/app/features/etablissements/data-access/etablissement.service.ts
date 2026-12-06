@@ -1,13 +1,14 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Observable, catchError, finalize, of, tap } from 'rxjs';
+import { Observable, catchError, finalize, tap, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { INITIAL_MOCK_ETABLISSEMENTS } from './etablissement.mock';
+import { CreateStateRequest } from '../../../shared/helper/createStateRequest';
 import {
   CreateEtablissementRequest,
   EtablissementItem,
   GetAllEtablissementsFilter,
   PagedEtablissementsResponse,
+  StatEtablissementResponse,
   UpdateEtablissementRequest,
 } from './etablissement.model';
 
@@ -15,50 +16,77 @@ import {
   providedIn: 'root',
 })
 export class EtablissementService {
+  // ------------- HTTP & URL -------------
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/etablissements`;
 
-  // --- Signaux d'état ---
-  private readonly _etablissementsStore = signal<EtablissementItem[]>(INITIAL_MOCK_ETABLISSEMENTS);
-  readonly etablissements = signal<EtablissementItem[]>(INITIAL_MOCK_ETABLISSEMENTS);
+  // ------------- États par opération (loading + erreur) -------------
+  readonly listeState = CreateStateRequest();
+  readonly statsState = CreateStateRequest();
+  readonly creationState = CreateStateRequest();
+  readonly modifState = CreateStateRequest();
+  readonly suppressionState = CreateStateRequest();
 
-  readonly totalElements = signal<number>(INITIAL_MOCK_ETABLISSEMENTS.length);
-  readonly page = signal<number>(1);
-  readonly taillePage = signal<number>(6);
-  readonly totalPages = computed(() =>
-    Math.max(1, Math.ceil(this.totalElements() / this.taillePage())),
-  );
-  readonly aPagePrecedente = computed(() => this.page() > 1);
-  readonly aPageSuivante = computed(() => this.page() < this.totalPages());
-
-  readonly isLoading = signal<boolean>(false);
-  readonly erreur = signal<string | null>(null);
-
-  // --- KPI Métriques calculées en temps réel par Signaux ---
-  readonly kpiTotalInstitutions = computed(() => this._etablissementsStore().length);
-  readonly kpiTotalActifs = computed(
-    () => this._etablissementsStore().filter((e) => e.statut.toLowerCase() === 'actif').length,
-  );
-  readonly tauxActifs = computed(() => {
-    const total = this.kpiTotalInstitutions();
-    return total > 0 ? Math.round((this.kpiTotalActifs() / total) * 100) : 0;
+  // ------------- États des données -------------
+  private readonly _etablissements = signal<EtablissementItem[]>([]);
+  private readonly _stats = signal<StatEtablissementResponse>({
+    totalEtablissement: 0,
+    totalActifs: 0,
+    totalEtudiant: 0,
+    totalInactifOuSupendus: 0,
   });
-  readonly kpiTotalEtudiants = computed(() =>
-    this._etablissementsStore().reduce((acc, e) => acc + (e.nombreEtudiants ?? 0), 0),
-  );
-  readonly kpiTotalFilieres = computed(() =>
-    this._etablissementsStore().reduce((acc, e) => acc + (e.nombreFilieres ?? 0), 0),
-  );
-  readonly kpiCapaciteTotale = computed(() =>
-    this._etablissementsStore().reduce((acc, e) => acc + (e.capaciteAccueil ?? 0), 0),
-  );
+  private readonly _page = signal<number>(1);
+  private readonly _taillePage = signal<number>(10);
+  private readonly _totalElements = signal<number>(0);
+  private readonly _totalPages = signal<number>(0);
+  private readonly _aPagePrecedente = signal<boolean>(false);
+  private readonly _aPageSuivante = signal<boolean>(false);
 
-  charger(filtre?: GetAllEtablissementsFilter): void {
-    this.isLoading.set(true);
-    this.erreur.set(null);
+  // ------------- États publics -------------
+  readonly etablissements = this._etablissements.asReadonly();
+  readonly stats = this._stats.asReadonly();
+  readonly page = this._page.asReadonly();
+  readonly taillePage = this._taillePage.asReadonly();
+  readonly totalElements = this._totalElements.asReadonly();
+  readonly totalPages = this._totalPages.asReadonly();
+  readonly pagePrecedente = this._aPagePrecedente.asReadonly();
+  readonly pageSuivante = this._aPageSuivante.asReadonly();
 
-    const p = filtre?.page ?? this.page();
-    const tp = filtre?.taillePage ?? this.taillePage();
+  readonly kpiTotalEtablissement = computed(() => this._stats().totalEtablissement);
+  readonly kpiTotalActifs = computed(() => this._stats().totalActifs);
+  readonly kpiTotalEtudiants = computed(() => this._stats().totalEtudiant);
+  readonly kpiTotalNonActifs = computed(() => this._stats().totalInactifOuSupendus);
+
+  readonly tauxActifs = computed(() => {
+    const total = this._stats().totalEtablissement;
+    if (total === 0) return 0;
+    return Math.round((this._stats().totalActifs / total) * 100);
+  });
+
+  // ------------- Lecture -------------
+  getStat(): void {
+    this.statsState.start();
+
+    this.http
+      .get<StatEtablissementResponse>(`${this.apiUrl}/stat`)
+      .pipe(finalize(() => this.statsState.stop()))
+      .subscribe({
+        next: (res) => {
+          this._stats.set(res),
+          console.log("kpi : ",res)
+        },
+        error: (err) =>
+          this.statsState.fail(
+            this.extraireMessage(err, 'Impossible de charger les statistiques des établissements.'),
+          ),
+      });
+  }
+
+  getAllEtab(filtre?: GetAllEtablissementsFilter): void {
+    this.listeState.start();
+
+    const p = filtre?.page ?? this._page();
+    const tp = filtre?.taillePage ?? this._taillePage();
 
     let params = new HttpParams().set('page', p.toString()).set('taillePage', tp.toString());
 
@@ -66,142 +94,87 @@ export class EtablissementService {
       params = params.set('recherche', filtre.recherche.trim());
     }
     if (filtre?.ville && filtre.ville !== 'tous') {
-      params = params.set('ville', filtre.ville);
+      params = params.set('ville', filtre.ville.trim());
     }
     if (filtre?.statut && filtre.statut !== 'tous') {
       params = params.set('statut', filtre.statut);
     }
+    if (filtre?.triDecroissant) {
+      params = params.set('triDecroissant', String(filtre.triDecroissant));
+    }
 
     this.http
       .get<PagedEtablissementsResponse>(this.apiUrl, { params })
-      .pipe(
-        // Fallback transparent si backend inaccessible
-        catchError(() => of(this.filtrerLocalement(filtre, p, tp))),
-        // Extinction garantie de l'état de chargement sans duplication
-        finalize(() => this.isLoading.set(false)),
-      )
-      .subscribe((response) => {
-        const data = response?.elements?.length ? response : this.filtrerLocalement(filtre, p, tp);
-        this.appliquerDonneesPaginees(data);
+      .pipe(finalize(() => this.listeState.stop()))
+      .subscribe({
+        next: (res) =>{
+           this.appliquerDonneesPaginees(res),
+           console.log("etablissements : ",res)
+        },
+        error: (err) =>
+          this.listeState.fail(
+            this.extraireMessage(err, 'Impossible de charger la liste des établissements.'),
+          ),
       });
   }
 
-  private appliquerDonneesPaginees(data: PagedEtablissementsResponse): void {
-    this.etablissements.set(data.elements);
-    this.totalElements.set(data.totalElements);
-    this.page.set(data.page);
-  }
-
-  private filtrerLocalement(
-    filtre: GetAllEtablissementsFilter | undefined,
-    page: number,
-    taillePage: number,
-  ): PagedEtablissementsResponse {
-    let result = [...this._etablissementsStore()];
-
-    if (filtre?.recherche?.trim()) {
-      const q = filtre.recherche.toLowerCase().trim();
-      result = result.filter(
-        (e) =>
-          e.nom.toLowerCase().includes(q) ||
-          (e.sigle && e.sigle.toLowerCase().includes(q)) ||
-          e.ville.toLowerCase().includes(q) ||
-          e.adresse.toLowerCase().includes(q),
-      );
-    }
-
-    if (filtre?.statut && filtre.statut !== 'tous') {
-      const s = filtre.statut.toLowerCase();
-      result = result.filter((e) => e.statut.toLowerCase() === s);
-    }
-
-    if (filtre?.ville && filtre.ville !== 'tous') {
-      const v = filtre.ville.toLowerCase();
-      result = result.filter((e) => e.ville.toLowerCase() === v);
-    }
-
-    const total = result.length;
-    const debut = (page - 1) * taillePage;
-    const elements = result.slice(debut, debut + taillePage);
-    const totalPages = Math.max(1, Math.ceil(total / taillePage));
-
-    return {
-      elements,
-      page,
-      taillePage,
-      totalElements: total,
-      totalPages,
-      aPagePrecedente: page > 1,
-      aPageSuivante: page < totalPages,
-    };
-  }
-
+  // ------------- Écriture -------------
   creer(nouveau: CreateEtablissementRequest): Observable<EtablissementItem> {
-    const itemCree: EtablissementItem = {
-      id: `etab-${Date.now()}`,
-      nom: nouveau.nom,
-      sigle: nouveau.sigle ?? null,
-      type: nouveau.type ?? 'Faculté',
-      responsableNom: nouveau.responsableNom ?? 'Direction par intérim',
-      responsableTitre: nouveau.responsableTitre ?? 'Directeur',
-      adresse: nouveau.adresse,
-      codePostal: nouveau.codePostal,
-      ville: nouveau.ville,
-      pays: nouveau.pays,
-      telephone: nouveau.telephone,
-      email: nouveau.email,
-      siteWeb: nouveau.siteWeb ?? null,
-      logo: nouveau.logo ?? null,
-      description: nouveau.description ?? null,
-      statut: nouveau.statut ?? 'actif',
-      nombreEtudiants: 0,
-      nombreFilieres: 0,
-      capaciteAccueil: nouveau.capaciteAccueil ?? 1000,
-      anneeFondation: new Date().getFullYear(),
-      dateCreation: new Date().toISOString(),
-      dateModification: new Date().toISOString(),
-    };
-
+    this.creationState.start();
     return this.http.post<EtablissementItem>(this.apiUrl, nouveau).pipe(
-      catchError(() => of(itemCree)),
-      tap((res) => {
-        const etab = res?.id ? res : itemCree;
-        this._etablissementsStore.update((liste) => [etab, ...liste]);
-        this.charger({ page: 1 });
+      tap(res=>{
+        this.getAllEtab(),
+        this.getStat()
       }),
+      catchError((err) => {
+        this.creationState.fail(this.extraireMessage(err, "Impossible de créer l'établissement."));
+        return throwError(() => err);
+      }),
+      finalize(() => this.creationState.stop()),
     );
   }
 
   modifier(id: string, modif: UpdateEtablissementRequest): Observable<EtablissementItem> {
+    this.modifState.start();
+
     return this.http.put<EtablissementItem>(`${this.apiUrl}/${id}`, modif).pipe(
-      catchError(() => {
-        const existant = this._etablissementsStore().find((e) => e.id === id);
-        if (!existant) throw new Error('Établissement introuvable');
-        const maj: EtablissementItem = {
-          ...existant,
-          ...modif,
-          dateModification: new Date().toISOString(),
-        };
-        return of(maj);
+      tap(res =>{
+        this.getAllEtab(),
+        this.getStat()
+      } ),
+      catchError((err) => {
+        this.modifState.fail(this.extraireMessage(err, "Impossible de modifier l'établissement."));
+        return throwError(() => err);
       }),
-      tap((res) => {
-        this._etablissementsStore.update((liste) =>
-          liste.map((e) =>
-            e.id === id ? { ...e, ...res, dateModification: new Date().toISOString() } : e,
-          ),
-        );
-        this.charger();
-      }),
+      finalize(() => this.modifState.stop()),
     );
   }
 
   supprimer(id: string): Observable<{ message: string }> {
+    this.suppressionState.start();
+
     return this.http.delete<{ message: string }>(`${this.apiUrl}/${id}`).pipe(
-      catchError(() => of({ message: 'Suppression locale réussie' })),
-      tap(() => {
-        this._etablissementsStore.update((liste) => liste.filter((e) => e.id !== id));
-        this.charger();
+      catchError((err) => {
+        this.suppressionState.fail(
+          this.extraireMessage(err, "Impossible de supprimer l'établissement."),
+        );
+        return throwError(() => err);
       }),
+      finalize(() => this.suppressionState.stop()),
     );
+  }
+
+  // ------------- Méthodes privées -------------
+  private extraireMessage(err: any, messageParDefaut: string): string {
+    return err?.error?.message ?? messageParDefaut;
+  }
+
+  private appliquerDonneesPaginees(data: PagedEtablissementsResponse): void {
+    this._etablissements.set(data.elements ?? []);
+    this._totalElements.set(data.totalElements ?? 0);
+    this._totalPages.set(data.totalPages ?? 0);
+    this._page.set(data.page ?? 1);
+    this._aPagePrecedente.set(Boolean(data.aPagePrecedente));
+    this._aPageSuivante.set(Boolean(data.aPageSuivante));
   }
 }

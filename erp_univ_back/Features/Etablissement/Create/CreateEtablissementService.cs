@@ -28,6 +28,9 @@ public class CreateEtablissementService(ErpUnivDbContext _db, IValidator<CreateE
         if (await _db.Etablissements.AnyAsync(e => e.Telephone == request.Telephone, ct))
             throw new ConflictException($"Le numéro de téléphone '{request.Telephone}' est déjà enregistré.");
 
+        if(await _db.Etablissements.AnyAsync(e=>e.Code == request.Code)){
+            throw new ConflictException($"Le code '{request.Code}' est deja utilisé");
+        }
         var entity = request.Adapt<EtablissementEntity>();
         _db.Etablissements.Add(entity);
         await _db.SaveChangesAsync(ct);

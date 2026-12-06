@@ -8,7 +8,8 @@ public record GetAllEtablissementsRequest(
     string ChampTri = "Nom",
     bool TriDecroissant = false,
     int Page = 1,
-    int TaillePage = 10
+    int TaillePage = 10,
+    string? Statut = null
 );
 
 public record GetAllEtablissementResponse(
@@ -24,7 +25,11 @@ public record GetAllEtablissementResponse(
     string? Logo,
     string? Sigle,
     string? Description,
+    int NombreProf,
+    int NombreEtu,
+    int NombreFilieres,
     StatusEtablissement Statut,
+    TypeEtablissement Type,
     DateTime DateCreation,
     DateTime DateModification
 );

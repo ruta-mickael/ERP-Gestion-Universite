@@ -3,10 +3,10 @@
   <!-- 1. CARTES KPI                                            -->
   <!-- ======================================================== -->
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 w-full min-w-0">
-    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+    <div class="rounded-md border border-border bg-card p-4">
       <div class="flex items-center justify-between">
         <span class="text-xs font-semibold text-muted-foreground">Filières</span>
-        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+        <div class="flex h-8 w-8 items-center justify-center rounded-sm bg-primary/10 text-primary">
           <ng-icon name="lucideBookOpen" size="1.1rem" />
         </div>
       </div>
@@ -21,10 +21,10 @@
       </div>
     </div>
 
-    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+    <div class="rounded-md border border-border bg-card p-4">
       <div class="flex items-center justify-between">
         <span class="text-xs font-semibold text-muted-foreground">Niveaux</span>
-        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+        <div class="flex h-8 w-8 items-center justify-center rounded-sm bg-indigo-50 text-indigo-700">
           <ng-icon name="lucideLayers" size="1.1rem" />
         </div>
       </div>
@@ -39,10 +39,10 @@
       </div>
     </div>
 
-    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+    <div class="rounded-md border border-border bg-card p-4">
       <div class="flex items-center justify-between">
         <span class="text-xs font-semibold text-muted-foreground">Parcours Ouverts</span>
-        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+        <div class="flex h-8 w-8 items-center justify-center rounded-sm bg-emerald-50 text-emerald-700">
           <ng-icon name="lucideGitBranch" size="1.1rem" />
         </div>
       </div>
@@ -57,10 +57,10 @@
       </div>
     </div>
 
-    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+    <div class="rounded-md border border-border bg-card p-4">
       <div class="flex items-center justify-between">
         <span class="text-xs font-semibold text-muted-foreground">Couverture</span>
-        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+        <div class="flex h-8 w-8 items-center justify-center rounded-sm bg-amber-50 text-amber-700">
           <ng-icon name="lucideSparkles" size="1.1rem" />
         </div>
       </div>
@@ -81,7 +81,7 @@
   <!-- ======================================================== -->
   <div class="sticky -top-4.5 z-10 bg-background/95 backdrop-blur-xs py-2 sm:my-2">
     <div
-      class="flex items-center justify-between gap-2.5 rounded-xl border border-border bg-card p-3 sm:px-4 sm:py-3 shadow-2xs w-full min-w-0"
+      class="flex items-center justify-between gap-2.5 rounded-md border border-border bg-card p-3 sm:px-4 sm:py-3 w-full min-w-0"
     >
       <div class="flex flex-1 items-center gap-2 min-w-0">
         <!-- Recherche -->
@@ -103,14 +103,14 @@
 
         <!-- Onglets Structure Académique -->
         <div
-          class="inline-flex h-8 items-center gap-0.5 rounded-lg border border-border p-0.5 bg-muted/40 shrink-0"
+          class="inline-flex h-8 items-center gap-0.5 rounded-sm border border-border p-0.5 bg-muted/40 shrink-0"
         >
           <button
             type="button"
             (click)="changerOnglet('filieres')"
             [class]="
               ongletActif() === 'filieres'
-                ? 'bg-[#EFF6FF] text-[#172554] font-semibold shadow-xs shadow-[#DBEAFE]'
+                ? 'bg-[#EFF6FF] text-[#172554] font-semibold'
                 : 'text-muted-foreground hover:text-foreground hover:bg-background/60'
             "
             class="h-full inline-flex items-center justify-center leading-none px-2.5 text-xs rounded-md transition-all"
@@ -122,7 +122,7 @@
             (click)="changerOnglet('niveaux')"
             [class]="
               ongletActif() === 'niveaux'
-                ? 'bg-[#EFF6FF] text-[#172554] font-semibold shadow-xs shadow-[#DBEAFE]'
+                ? 'bg-[#EFF6FF] text-[#172554] font-semibold'
                 : 'text-muted-foreground hover:text-foreground hover:bg-background/60'
             "
             class="h-full inline-flex items-center justify-center leading-none px-2.5 text-xs rounded-md transition-all"
@@ -134,7 +134,7 @@
             (click)="changerOnglet('parcours')"
             [class]="
               ongletActif() === 'parcours'
-                ? 'bg-[#EFF6FF] text-[#172554] font-semibold shadow-xs shadow-[#DBEAFE]'
+                ? 'bg-[#EFF6FF] text-[#172554] font-semibold'
                 : 'text-muted-foreground hover:text-foreground hover:bg-background/60'
             "
             class="h-full inline-flex items-center justify-center leading-none px-2.5 text-xs rounded-md transition-all"
@@ -178,13 +178,13 @@
       @for (filiere of filieresFiltrees(); track filiere.id) {
         <div
           hlmCard
-          class="flex flex-col justify-between rounded-xl border border-border bg-card p-5 shadow-2xs hover:border-primary/40 transition-colors"
+          class="flex flex-col justify-between rounded-md border border-border bg-card p-5 hover:border-primary/40 transition-colors"
         >
           <div>
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-3 min-w-0">
                 <div
-                  class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 font-mono text-xs font-bold text-primary"
+                  class="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-primary/10 font-mono text-xs font-bold text-primary"
                 >
                   {{ filiere.code }}
                 </div>
@@ -219,15 +219,14 @@
             </div>
           </div>
 
-          <div class="mt-4 flex items-center justify-between gap-2 border-t border-border pt-3">
+          <div class="mt-2 flex items-center justify-between gap-2 border-t border-border pt-3">
             <button
               type="button"
               hlmBtn
               variant="outline"
               (click)="ouvrirModificationFiliere(filiere)"
             >
-              <ng-icon name="lucidePencil" size="0.85rem" />
-              <span>Modifier</span>
+              <ng-icon name="lucidePencil" size="0.85rem" color="var(--primary)" />
             </button>
 
             <button
@@ -248,12 +247,12 @@
       @for (niveau of niveauxFiltres(); track niveau.id) {
         <div
           hlmCard
-          class="flex flex-col justify-between rounded-xl border border-border bg-card p-5 shadow-2xs hover:border-primary/40 transition-colors"
+          class="flex flex-col justify-between rounded-md border border-border bg-card p-5 hover:border-primary/40 transition-colors"
         >
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-3">
               <div
-                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 font-mono text-xs font-bold text-indigo-700"
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-indigo-50 font-mono text-xs font-bold text-indigo-700"
               >
                 {{ niveau.code }}
               </div>
@@ -299,7 +298,7 @@
     </div>
   } @else {
     <!-- ONGLET PARCOURS (FiliereNiveau) -->
-    <div class="rounded-xl border border-border bg-card shadow-2xs overflow-hidden mt-4">
+    <div class="rounded-md border border-border bg-card overflow-hidden mt-4">
       <div class="overflow-x-auto">
         <table hlmTable class="w-full">
           <thead hlmTHead>

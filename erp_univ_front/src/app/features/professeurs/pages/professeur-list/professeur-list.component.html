@@ -5,10 +5,10 @@
   <!-- ======================================================== -->
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 w-full min-w-0">
     <!-- KPI 1 : Total Professeurs -->
-    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+    <div class="rounded-md border border-border bg-card p-4">
       <div class="flex items-center justify-between">
         <span class="text-xs font-semibold text-muted-foreground">Corps Professoral</span>
-        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+        <div class="flex h-8 w-8 items-center justify-center rounded-sm bg-primary/10 text-primary">
           <ng-icon name="lucideUsers" size="1.1rem" />
         </div>
       </div>
@@ -25,10 +25,10 @@
     </div>
 
     <!-- KPI 2 : Emails Actifs -->
-    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+    <div class="rounded-md border border-border bg-card p-4">
       <div class="flex items-center justify-between">
         <span class="text-xs font-semibold text-muted-foreground">Emails Institutionnels</span>
-        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+        <div class="flex h-8 w-8 items-center justify-center rounded-sm bg-emerald-50 text-emerald-700">
           <ng-icon name="lucideMail" size="1.1rem" />
         </div>
       </div>
@@ -46,10 +46,10 @@
     </div>
 
     <!-- KPI 3 : Répartition Contrats (Titulaires / Vacataires) -->
-    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+    <div class="rounded-md border border-border bg-card p-4">
       <div class="flex items-center justify-between">
         <span class="text-xs font-semibold text-muted-foreground">Titulaires & Vacataires</span>
-        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+        <div class="flex h-8 w-8 items-center justify-center rounded-sm bg-indigo-50 text-indigo-700">
           <ng-icon name="lucideSparkles" size="1.1rem" />
         </div>
       </div>
@@ -67,10 +67,10 @@
     </div>
 
     <!-- KPI 4 : Origines / Villes -->
-    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+    <div class="rounded-md border border-border bg-card p-4">
       <div class="flex items-center justify-between">
         <span class="text-xs font-semibold text-muted-foreground">Villes d'Origine</span>
-        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+        <div class="flex h-8 w-8 items-center justify-center rounded-sm bg-amber-50 text-amber-700">
           <ng-icon name="lucideMapPin" size="1.1rem" />
         </div>
       </div>
@@ -91,7 +91,7 @@
   <!-- ======================================================== -->
   <div class="sticky -top-4.5 z-10 bg-background/95 backdrop-blur-xs py-2 sm:my-2">
     <div
-      class="flex items-center justify-between gap-2.5 rounded-xl border border-border bg-card p-3 sm:px-4 sm:py-3 shadow-2xs w-full min-w-0"
+      class="flex items-center justify-between gap-2.5 rounded-md border border-border bg-card p-3 sm:px-4 sm:py-3 w-full min-w-0"
     >
       <!-- Gauche : Recherche + Filtre Contrat + Tri -->
       <div class="flex flex-1 items-center gap-2 min-w-0">
@@ -108,7 +108,7 @@
             placeholder="Rechercher..."
             [value]="termeRecherche()"
             (input)="onRechercheInput($event)"
-            class="h-8 pl-9 text-xs sm:text-sm focus-visible:border-[#93C5FD] focus-visible:ring-[#EFF6FF] focus-visible:shadow-xs focus-visible:shadow-[#DBEAFE]"
+            class="h-8 pl-9 text-xs sm:text-sm focus-visible:border-[#93C5FD] focus-visible:ring-[#EFF6FF] focus-visible:"
           />
         </div>
 
@@ -132,7 +132,7 @@
 
             <div
               *brnPopoverContent="let filterCtx"
-              class="z-50 w-52 rounded-xl border border-border bg-popover text-popover-foreground p-1.5 shadow-lg animate-in fade-in-0 zoom-in-95 space-y-0.5"
+              class="z-50 w-52 rounded-md border border-border bg-popover text-popover-foreground p-1.5 shadow-lg animate-in fade-in-0 zoom-in-95 space-y-0.5"
             >
               <div class="px-2.5 py-1 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                 Type de contrat
@@ -141,7 +141,7 @@
                 type="button"
                 (click)="changerFiltreContrat('tous'); filterCtx.close()"
                 [class]="filtreContrat() === 'tous' ? 'bg-[#EFF6FF] text-[#172554] font-semibold' : 'text-foreground hover:bg-muted'"
-                class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition-colors"
+                class="flex w-full items-center gap-2 rounded-sm px-2.5 py-1.5 text-xs transition-colors"
               >
                 <span>Tous les contrats</span>
               </button>
@@ -149,7 +149,7 @@
                 type="button"
                 (click)="changerFiltreContrat('titulaire'); filterCtx.close()"
                 [class]="filtreContrat() === 'titulaire' ? 'bg-[#DCFCE7] text-[#166534] font-semibold' : 'text-foreground hover:bg-muted'"
-                class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition-colors"
+                class="flex w-full items-center gap-2 rounded-sm px-2.5 py-1.5 text-xs transition-colors"
               >
                 <span class="size-1.5 rounded-full bg-emerald-600"></span>
                 <span>Titulaires</span>
@@ -158,7 +158,7 @@
                 type="button"
                 (click)="changerFiltreContrat('vacataire'); filterCtx.close()"
                 [class]="filtreContrat() === 'vacataire' ? 'bg-[#FEF3C7] text-[#92400E] font-semibold' : 'text-foreground hover:bg-muted'"
-                class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition-colors"
+                class="flex w-full items-center gap-2 rounded-sm px-2.5 py-1.5 text-xs transition-colors"
               >
                 <span class="size-1.5 rounded-full bg-amber-600"></span>
                 <span>Vacataires</span>
@@ -172,7 +172,7 @@
                 type="button"
                 (click)="basculerTriDate('recent'); filterCtx.close()"
                 [class]="triDate() === 'recent' ? 'bg-[#EFF6FF] text-[#172554] font-semibold' : 'text-foreground hover:bg-muted'"
-                class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition-colors"
+                class="flex w-full items-center gap-2 rounded-sm px-2.5 py-1.5 text-xs transition-colors"
               >
                 <span>Plus récents</span>
               </button>
@@ -180,7 +180,7 @@
                 type="button"
                 (click)="basculerTriDate('ancien'); filterCtx.close()"
                 [class]="triDate() === 'ancien' ? 'bg-[#EFF6FF] text-[#172554] font-semibold' : 'text-foreground hover:bg-muted'"
-                class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition-colors"
+                class="flex w-full items-center gap-2 rounded-sm px-2.5 py-1.5 text-xs transition-colors"
               >
                 <span>Plus anciens</span>
               </button>
@@ -189,13 +189,13 @@
         </div>
 
         <!-- Onglets Type de Contrat sur Desktop (>= 1024px) -->
-        <div class="hidden lg:inline-flex h-8 items-center gap-0.5 rounded-lg border border-border p-0.5 bg-muted/40 shrink-0">
+        <div class="hidden lg:inline-flex h-8 items-center gap-0.5 rounded-sm border border-border p-0.5 bg-muted/40 shrink-0">
           <button
             type="button"
             (click)="changerFiltreContrat('tous')"
             [class]="
               filtreContrat() === 'tous'
-                ? 'bg-[#EFF6FF] text-[#172554] font-semibold shadow-xs shadow-[#DBEAFE]'
+                ? 'bg-[#EFF6FF] text-[#172554] font-semibold'
                 : 'text-muted-foreground hover:text-foreground hover:bg-background/60'
             "
             class="h-full inline-flex items-center justify-center leading-none px-2.5 text-xs rounded-md transition-all outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD]"
@@ -207,7 +207,7 @@
             (click)="changerFiltreContrat('titulaire')"
             [class]="
               filtreContrat() === 'titulaire'
-                ? 'bg-[#DCFCE7] text-[#166534] font-semibold shadow-xs shadow-[#DCFCE7]'
+                ? 'bg-[#DCFCE7] text-[#166534] font-semibold'
                 : 'text-muted-foreground hover:text-foreground hover:bg-background/60'
             "
             class="h-full inline-flex items-center justify-center leading-none gap-1.5 px-2.5 text-xs rounded-md transition-all outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD]"
@@ -220,7 +220,7 @@
             (click)="changerFiltreContrat('vacataire')"
             [class]="
               filtreContrat() === 'vacataire'
-                ? 'bg-[#FEF3C7] text-[#92400E] font-semibold shadow-xs shadow-[#FEF3C7]'
+                ? 'bg-[#FEF3C7] text-[#92400E] font-semibold'
                 : 'text-muted-foreground hover:text-foreground hover:bg-background/60'
             "
             class="h-full inline-flex items-center justify-center leading-none gap-1.5 px-2.5 text-xs rounded-md transition-all outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD]"
@@ -283,7 +283,7 @@
   @if (service.isLoading()) {
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 w-full min-w-0">
       @for (i of [1, 2, 3, 4, 5, 6]; track i) {
-        <div hlmCard class="p-4 space-y-4">
+        <div hlmCard class="border border-border p-4 space-y-4">
           <div class="flex items-center gap-3">
             <hlm-skeleton class="size-11 rounded-full shrink-0" />
             <div class="space-y-1.5 flex-1">
@@ -301,7 +301,7 @@
       }
     </div>
   } @else if (service.professeurs().length === 0) {
-    <div class="rounded-xl border border-border bg-card py-14 px-4 text-center shadow-2xs">
+    <div class="rounded-md border border-border bg-card py-14 px-4 text-center">
       <div class="flex flex-col items-center justify-center gap-2.5">
         <div class="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
           <ng-icon name="lucideUserCheck" size="1.5rem" />
@@ -322,7 +322,7 @@
       @for (prof of service.professeurs(); track prof.id) {
         <section
           hlmCard
-          class="group flex flex-col justify-between p-0 overflow-hidden transition-all hover:border-[#93C5FD] hover:shadow-sm"
+          class="group flex flex-col justify-between rounded-md border border-border p-0 overflow-hidden transition-all hover:border-[#93C5FD]"
         >
           <!-- 1. Zone Photo / Avatar en haut -->
           <div class="relative flex flex-col items-center bg-gradient-to-b from-[#EFF6FF] to-card pt-6 pb-3 px-4">
@@ -343,19 +343,19 @@
 
                 <div
                   *brnPopoverContent="let ctx"
-                  class="z-50 w-44 rounded-xl border border-border bg-popover text-popover-foreground p-1.5 shadow-lg animate-in fade-in-0 zoom-in-95"
+                  class="z-50 w-44 rounded-md border border-border bg-popover text-popover-foreground p-1.5 shadow-lg animate-in fade-in-0 zoom-in-95"
                 >
                   <button
                     type="button"
                     (click)="ctx.close(); ouvrirDetail(prof)"
-                    class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-foreground hover:bg-muted transition-colors"
+                    class="flex w-full items-center gap-2 rounded-sm px-2.5 py-1.5 text-xs text-foreground hover:bg-muted transition-colors"
                   >
                     <span class="font-medium">Consulter la fiche</span>
                   </button>
                   <button
                     type="button"
                     (click)="ctx.close(); ouvrirModification(prof)"
-                    class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-foreground hover:bg-muted transition-colors"
+                    class="flex w-full items-center gap-2 rounded-sm px-2.5 py-1.5 text-xs text-foreground hover:bg-muted transition-colors"
                   >
                     <span class="font-medium">Modifier</span>
                   </button>
@@ -363,7 +363,7 @@
                   <button
                     type="button"
                     (click)="ctx.close(); ouvrirSuppression(prof)"
-                    class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-destructive hover:bg-destructive/10 transition-colors font-medium"
+                    class="flex w-full items-center gap-2 rounded-sm px-2.5 py-1.5 text-xs text-destructive hover:bg-destructive/10 transition-colors font-medium"
                   >
                     <span>Supprimer</span>
                   </button>
@@ -373,7 +373,7 @@
 
             <!-- Grande Photo / Avatar circulaire -->
             <div
-              class="flex size-16 items-center justify-center rounded-full bg-card text-[#172554] font-bold text-lg border-2 border-[#DBEAFE] shadow-xs"
+              class="flex size-16 items-center justify-center rounded-full bg-card text-[#172554] font-bold text-lg border-2 border-[#DBEAFE]"
             >
               {{ getInitiales(prof) }}
             </div>
@@ -455,7 +455,7 @@
   <!-- 4. PAGINATION SPARTAN UI                                 -->
   <!-- ======================================================== -->
   <div
-    class="flex flex-col sm:flex-row gap-3 items-center justify-between border border-border bg-card px-4 sm:px-6 py-3.5 rounded-xl shadow-2xs text-xs text-muted-foreground w-full min-w-0"
+    class="flex flex-col sm:flex-row gap-3 items-center justify-between border border-border bg-card px-4 sm:px-6 py-3.5 rounded-md text-xs text-muted-foreground w-full min-w-0"
   >
     <div>
       Affichage de <strong class="font-semibold text-foreground">{{ service.professeurs().length }}</strong> sur
@@ -474,7 +474,7 @@
         </li>
         <li hlmPaginationItem>
           <span
-            class="inline-flex h-9 min-w-9 items-center justify-center px-2.5 text-xs font-semibold text-foreground bg-muted/40 rounded-lg border border-border"
+            class="inline-flex h-9 min-w-9 items-center justify-center px-2.5 text-xs font-semibold text-foreground bg-muted/40 rounded-sm border border-border"
           >
             Page {{ service.page() }} / {{ service.totalPages() }}
           </span>

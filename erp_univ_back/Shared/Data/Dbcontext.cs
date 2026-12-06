@@ -43,7 +43,7 @@ public class ErpUnivDbContext(DbContextOptions<ErpUnivDbContext> options, ITenan
     // --- Module Évaluation & Notes ---
     public DbSet<EvaluationEntity> Evaluations { get; set; } = null!;
     public DbSet<NoteEntity> Notes { get; set; } = null!;
-    
+
     protected override void OnModelCreating(ModelBuilder mb)
     {
         base.OnModelCreating(mb);
@@ -51,9 +51,10 @@ public class ErpUnivDbContext(DbContextOptions<ErpUnivDbContext> options, ITenan
         // --- 1. Établissement ---
         mb.Entity<EtablissementEntity>(e =>
         {
-            e.HasKey(x => x.Id);
-            e.HasIndex(x => x.Nom).IsUnique();
-            e.Property(x => x.Statut).HasConversion<string>().HasMaxLength(20);
+            e.HasIndex(e => e.Code).IsUnique();
+            e.HasIndex(e => e.Sigle).IsUnique();
+            e.Property(e => e.Type).HasConversion<string>().HasMaxLength(20);
+            e.Property(e => e.Statut).HasConversion<string>().HasMaxLength(20);
         });
 
         // --- 2. Étudiant ---
@@ -65,7 +66,6 @@ public class ErpUnivDbContext(DbContextOptions<ErpUnivDbContext> options, ITenan
             e.HasIndex(x => new { x.EtablissementId, x.Matricule }).IsUnique();
             e.HasIndex(x => new { x.EtablissementId, x.NumeroCin }).IsUnique();
             e.HasIndex(x => new { x.EtablissementId, x.NumeroTelephone }).IsUnique();
-
             e.Property(x => x.NumeroTelephone)
                 .HasConversion<string>()
                 .HasMaxLength(20);

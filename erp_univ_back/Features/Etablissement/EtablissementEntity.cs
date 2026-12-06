@@ -23,27 +23,32 @@ namespace erp_univ_back.Features.Etablissement
         Suspendu
     }
 
+    public enum TypeEtablissement
+    {
+        Prive,
+        Public
+    }
+
     [Table("etablissements")]
     public class EtablissementEntity : BaseEntity
     {
         [Required]
-        [MaxLength(100)]
+        [MaxLength(200)]
         public required string Nom { get; set; }
 
         [Required]
         [MaxLength(200)]
         public required string Adresse { get; set; }
 
-        [Required]
         [MaxLength(10)]
-        public required string CodePostal { get; set; }
+        public string? CodePostal { get; set; }
 
         [Required]
         [MaxLength(50)]
         public required string Ville { get; set; }
 
         [Required]
-        public required string Pays { get; set; }
+        public required string Pays { get; set; } = "Madagascar";
 
         [Required]
         [MaxLength(20)]
@@ -51,7 +56,7 @@ namespace erp_univ_back.Features.Etablissement
 
         [Required]
         [EmailAddress]
-        [MaxLength(50)]
+        [MaxLength(100)]
         public required string Email { get; set; }
 
         [MaxLength(100)]
@@ -61,15 +66,22 @@ namespace erp_univ_back.Features.Etablissement
         [MaxLength(200)]
         public string? Logo { get; set; }
 
+        [Required]
         [MaxLength(30)]
-        public string? Sigle { get; set; }
+        public required string Sigle { get; set; }
 
         [MaxLength(500)]
         public string? Description { get; set; }
 
         [Required]
+        [MaxLength(20)]
+        public required string Code { get; set; }
+
+        [Required]
         public StatusEtablissement Statut { get; set; } = StatusEtablissement.Actif;
 
+        [Required]
+        public TypeEtablissement Type { get; set; } = TypeEtablissement.Prive;
         public ICollection<EtudiantEntity> Etudiants { get; set; } = [];
         public ICollection<ProfesseurEntity> Professeurs { get; set; } = [];
         public ICollection<AnneeAcademiqueEntity> AnneeAcademiques { get; set; } = [];

@@ -26,7 +26,6 @@ public class UniteEnseignementCodeGenerator(ErpUnivDbContext _db) : IUniteEnseig
 
         var baseCode = FormaterBase(filiereNiveau.Filiere.Code, filiereNiveau.Niveau.Code);
 
-        // Numérotation dès le début sur au moins deux chiffres : 01, 02, etc.
         var compteur = 1;
         while (await _db.UniteEnseignements.AnyAsync(u => u.Code == $"{baseCode}-{compteur:D2}", ct))
         {

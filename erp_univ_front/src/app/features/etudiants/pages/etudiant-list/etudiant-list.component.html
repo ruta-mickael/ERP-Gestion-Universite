@@ -4,10 +4,10 @@
   <!-- ======================================================== -->
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 w-full min-w-0">
     <!-- KPI 1 : Total Étudiants -->
-    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+    <div class="rounded-md border border-border bg-card p-4">
       <div class="flex items-center justify-between">
         <span class="text-xs font-semibold text-muted-foreground">Total Étudiants</span>
-        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+        <div class="flex h-8 w-8 items-center justify-center rounded-sm bg-primary/10 text-primary">
           <ng-icon name="lucideGraduationCap" size="1.1rem" />
         </div>
       </div>
@@ -24,10 +24,10 @@
     </div>
 
     <!-- KPI 2 : Étudiants Actifs -->
-    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+    <div class="rounded-md border border-border bg-card p-4">
       <div class="flex items-center justify-between">
         <span class="text-xs font-semibold text-muted-foreground">Étudiants Actifs</span>
-        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+        <div class="flex h-8 w-8 items-center justify-center rounded-sm bg-emerald-50 text-emerald-700">
           <ng-icon name="lucideUserCheck" size="1.1rem" />
         </div>
       </div>
@@ -45,10 +45,10 @@
     </div>
 
     <!-- KPI 3 : Diplômés -->
-    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+    <div class="rounded-md border border-border bg-card p-4">
       <div class="flex items-center justify-between">
         <span class="text-xs font-semibold text-muted-foreground">Diplômés</span>
-        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+        <div class="flex h-8 w-8 items-center justify-center rounded-sm bg-blue-50 text-blue-700">
           <ng-icon name="lucideAward" size="1.1rem" />
         </div>
       </div>
@@ -64,10 +64,10 @@
     </div>
 
     <!-- KPI 4 : Dossiers avec Parents -->
-    <div class="rounded-xl border border-border bg-card p-4 shadow-2xs">
+    <div class="rounded-md border border-border bg-card p-4">
       <div class="flex items-center justify-between">
         <span class="text-xs font-semibold text-muted-foreground">Dossiers avec Parents</span>
-        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+        <div class="flex h-8 w-8 items-center justify-center rounded-sm bg-indigo-50 text-indigo-700">
           <ng-icon name="lucideUsersRound" size="1.1rem" />
         </div>
       </div>
@@ -88,7 +88,7 @@
   <!-- ======================================================== -->
   <div class="sticky -top-4.5 z-10 bg-background/95 backdrop-blur-xs py-2 sm:my-2">
     <div
-      class="flex items-center justify-between gap-2.5 rounded-xl border border-border bg-card p-3 sm:px-4 sm:py-3 shadow-2xs w-full min-w-0"
+      class="flex items-center justify-between gap-2.5 rounded-md border border-border bg-card p-3 sm:px-4 sm:py-3 w-full min-w-0"
     >
       <!-- Gauche : Recherche + Bouton Filtres + Bascule Vue (lg+) -->
       <div class="flex flex-1 items-center gap-2 min-w-0">
@@ -143,14 +143,14 @@
 
         <!-- Bascule Mode Vue (>= 1024px) - style identique à Établissements -->
         <div
-          class="hidden lg:inline-flex h-8 items-center gap-0.5 rounded-lg border border-border p-0.5 bg-muted/40 shrink-0"
+          class="hidden lg:inline-flex h-8 items-center gap-0.5 rounded-sm border border-border p-0.5 bg-muted/40 shrink-0"
         >
           <button
             type="button"
             (click)="basculerVue('table')"
             [class]="
               modeVue() === 'table'
-                ? 'bg-[#EFF6FF] text-[#172554] shadow-xs shadow-[#DBEAFE] font-semibold'
+                ? 'bg-[#EFF6FF] text-[#172554] font-semibold'
                 : 'text-muted-foreground hover:text-foreground hover:bg-background/60'
             "
             class="h-full inline-flex items-center justify-center px-2 rounded-md transition-all"
@@ -163,7 +163,7 @@
             (click)="basculerVue('cards')"
             [class]="
               modeVue() === 'cards'
-                ? 'bg-[#EFF6FF] text-[#172554] shadow-xs shadow-[#DBEAFE] font-semibold'
+                ? 'bg-[#EFF6FF] text-[#172554] font-semibold'
                 : 'text-muted-foreground hover:text-foreground hover:bg-background/60'
             "
             class="h-full inline-flex items-center justify-center px-2 rounded-md transition-all"
@@ -210,7 +210,7 @@
     >
       <div class="overflow-hidden">
         <div
-          class="rounded-xl border border-border bg-card p-3 sm:px-4 sm:py-3 shadow-2xs w-full"
+          class="rounded-md border border-border bg-card p-3 sm:px-4 sm:py-3 w-full"
         >
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <!-- Filtre Filière -->
@@ -312,7 +312,7 @@
   @if (service.isLoading()) {
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 mt-4">
       @for (i of [1, 2, 3, 4, 5, 6]; track i) {
-        <div class="rounded-xl border border-border bg-card p-5 space-y-3">
+        <div class="rounded-md border border-border bg-card p-5 space-y-3">
           <div class="flex items-center gap-3">
             <hlm-skeleton class="h-10 w-10 rounded-full" />
             <div class="space-y-2 flex-1">
@@ -327,7 +327,7 @@
     </div>
   } @else if (service.etudiants().length === 0) {
     <div
-      class="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/50 px-6 py-14 text-center mt-4"
+      class="flex flex-col items-center justify-center rounded-md border border-dashed border-border bg-card/50 px-6 py-14 text-center mt-4"
     >
       <div
         class="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground"
@@ -362,7 +362,7 @@
     </div>
   } @else if (vueEffective() === 'table') {
     <!-- VUE TABLEAU DESKTOP (5 colonnes calibrées) -->
-    <div class="rounded-xl border border-border bg-card shadow-2xs overflow-hidden mt-4">
+    <div class="rounded-md border border-border bg-card overflow-hidden mt-4">
       <div class="overflow-x-auto">
         <table hlmTable class="w-full">
           <thead hlmTHead>
@@ -486,12 +486,12 @@
                       </button>
                       <div
                         *brnPopoverContent="let ctx"
-                        class="z-50 w-44 rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg"
+                        class="z-50 w-44 rounded-md border border-border bg-popover p-1.5 text-popover-foreground shadow-lg"
                       >
                         <button
                           type="button"
                           (click)="ctx.close(); ouvrirDetail(etudiant)"
-                          class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
+                          class="flex w-full items-center gap-2 rounded-sm px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
                         >
                           <ng-icon name="lucideEye" size="0.9rem" class="text-muted-foreground" />
                           <span>Voir le dossier</span>
@@ -499,7 +499,7 @@
                         <button
                           type="button"
                           (click)="ctx.close(); ouvrirModification(etudiant)"
-                          class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
+                          class="flex w-full items-center gap-2 rounded-sm px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
                         >
                           <ng-icon
                             name="lucidePencil"
@@ -512,7 +512,7 @@
                         <button
                           type="button"
                           (click)="ctx.close(); ouvrirSuppression(etudiant)"
-                          class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-destructive hover:bg-destructive/10"
+                          class="flex w-full items-center gap-2 rounded-sm px-2.5 py-1.5 text-xs font-medium text-destructive hover:bg-destructive/10"
                         >
                           <ng-icon name="lucideTrash2" size="0.9rem" />
                           <span>Supprimer</span>
@@ -533,7 +533,7 @@
       @for (etudiant of service.etudiants(); track etudiant.id) {
         <div
           hlmCard
-          class="group flex flex-col justify-between rounded-xl border border-border bg-card p-5 shadow-2xs transition-all hover:border-primary/40 hover:shadow-sm cursor-pointer"
+          class="group flex flex-col justify-between rounded-md border border-border bg-card p-5 transition-all hover:border-primary/40 cursor-pointer"
           (click)="ouvrirDetail(etudiant)"
         >
           <div>
@@ -568,7 +568,7 @@
 
             <!-- Détails -->
             <div class="mt-4 space-y-2 text-xs text-muted-foreground">
-              <div class="flex items-center justify-between rounded-lg bg-muted/40 px-2.5 py-1.5">
+              <div class="flex items-center justify-between rounded-sm bg-muted/40 px-2.5 py-1.5">
                 <span class="font-medium text-foreground truncate">
                   {{ etudiant.filiere || 'Tronc commun' }}
                 </span>
@@ -660,7 +660,7 @@
   <!-- 4. PAGINATION SPARTAN UI                                 -->
   <!-- ======================================================== -->
   <div
-    class="flex flex-col sm:flex-row gap-3 items-center justify-between border border-border bg-card px-4 sm:px-6 py-3.5 rounded-xl shadow-2xs text-xs text-muted-foreground w-full min-w-0"
+    class="flex flex-col sm:flex-row gap-3 items-center justify-between border border-border bg-card px-4 sm:px-6 py-3.5 rounded-md text-xs text-muted-foreground w-full min-w-0"
   >
     <div>
       Affichage de
@@ -681,7 +681,7 @@
         </li>
         <li hlmPaginationItem>
           <span
-            class="inline-flex h-9 min-w-9 items-center justify-center px-2.5 text-xs font-semibold text-foreground bg-muted/40 rounded-lg border border-border"
+            class="inline-flex h-9 min-w-9 items-center justify-center px-2.5 text-xs font-semibold text-foreground bg-muted/40 rounded-sm border border-border"
           >
             Page {{ service.page() }} / {{ service.totalPages() }}
           </span>

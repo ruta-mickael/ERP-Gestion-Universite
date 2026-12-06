@@ -33,22 +33,19 @@ public class GetAllEtablissementService(ErpUnivDbContext db, IValidator<GetAllEt
 
         if (!string.IsNullOrWhiteSpace(request.Recherche))
         {
-            var recherche = request.Recherche.Trim();
-            if (isInMemory)
-            {
-                query = query.Where(e =>
-                    e.Nom.Contains(recherche, StringComparison.OrdinalIgnoreCase) ||
-                    (e.Sigle != null && e.Sigle.Contains(recherche, StringComparison.OrdinalIgnoreCase)));
-            }
-            else
-            {
-                var motif = QueryHelper.VersMotifRecherche(request.Recherche);
-                query = query.Where(e =>
-                    EF.Functions.ILike(e.Nom, motif) ||
-                    (e.Sigle != null && EF.Functions.ILike(e.Sigle, motif)));
-            }
+            var recherche = QueryHelper.VersMotifRecherche(request.Recherche);
+
+            query = query.Where(e =>
+                EF.Functions.ILike(e.Nom, recherche) ||
+                (e.Sigle != null && EF.Functions.ILike(e.Sigle, recherche)));
         }
 
+        if (!string.IsNullOrWhiteSpace(request.Ville))
+        {
+            var ville = QueryHelper.Echapper(request.Ville.Trim());
+
+            query = query.Where(e => EF.Functions.ILike(e.Ville, ville));
+        }
         if (!string.IsNullOrWhiteSpace(request.Ville))
         {
             var villeFiltre = request.Ville.Trim();
@@ -62,6 +59,16 @@ public class GetAllEtablissementService(ErpUnivDbContext db, IValidator<GetAllEt
                 query = query.Where(e => EF.Functions.ILike(e.Ville, ville));
             }
         }
+        ;
+
+        query = (request.Statut?.ToLowerInvariant()) switch
+        {
+            "actif" => query.Where(e => e.Statut == StatusEtablissement.Actif),
+            "inactif" => query.Where(e => e.Statut == StatusEtablissement.Inactif),
+            "suspendu" => query.Where(e => e.Statut == StatusEtablissement.Suspendu),
+            _ => query
+
+        };
 
         query = (request.ChampTri?.ToLowerInvariant(), request.TriDecroissant) switch
         {
@@ -73,20 +80,45 @@ public class GetAllEtablissementService(ErpUnivDbContext db, IValidator<GetAllEt
             _ => query.OrderBy(e => e.Nom).ThenByDescending(e => e.DateCreation)
         };
 
+
+
         var totalElements = await query.CountAsync(ct);
         var totalPages = (int)Math.Ceiling(totalElements / (double)taillePage);
 
-        var entities = await query
+        var annee = await db.AnneeAcademiques
+            .Where(a => a.EstActive)
+            .Select(a => new { a.Id })
+            .FirstOrDefaultAsync(ct);
+        var anneeId = annee?.Id;
+
+        var rows = await query
             .Skip((page - 1) * taillePage)
             .Take(taillePage)
+            .Select(e => new
+            {
+                Etablissement = e,
+                NombreProf = db.Professeurs
+                    .IgnoreQueryFilters()
+                    .Count(p => p.EtablissementId == e.Id),
+
+                NombreEtu = db.Inscriptions
+                    .IgnoreQueryFilters()
+                    .Count(i => i.EtablissementId == e.Id
+                            && i.AnneeAcademique.EstActive),
+
+                NombreFilieres = db.Filieres
+                    .IgnoreQueryFilters()
+                    .Count(i => i.EtablissementId == e.Id)
+            })
             .ToListAsync(ct);
 
+        var items = rows
+            .Select(r => r.Etablissement.Adapt<GetAllEtablissementResponse>()
+                with
+            { NombreProf = r.NombreProf, NombreEtu = r.NombreEtu, NombreFilieres = r.NombreFilieres })
+            .ToList();
+
         return new PagedResponse<GetAllEtablissementResponse>(
-            entities.Adapt<List<GetAllEtablissementResponse>>(),
-            page,
-            taillePage,
-            totalElements,
-            totalPages
-        );
+            items, page, taillePage, totalElements, totalPages);
     }
 }

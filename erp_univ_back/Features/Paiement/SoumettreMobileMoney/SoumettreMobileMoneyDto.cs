@@ -4,12 +4,12 @@ using erp_univ_back.Features.ConfigFinancier;
 using erp_univ_back.Features.Paiement;
 
 public record SoumettreMobileMoneyRequest(
+    DateTime DateOperationDeclaree,
     string? Matricule = null,
     Guid? InscriptionId = null,
     decimal Montant = 0,
     MoyenPaiement MoyenPaiement = MoyenPaiement.MVola,
     string ReferenceExterne = "",
-    DateTime DateOperationDeclaree = default,
     string? NomBanque = null,
     string? PreuveImageUrl = null
 );
