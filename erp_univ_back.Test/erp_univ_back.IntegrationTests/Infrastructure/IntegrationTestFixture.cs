@@ -5,7 +5,7 @@ namespace erp_univ_back.IntegrationTests.Infrastructure;
 
 public class IntegrationTestFixture
 {
-    public CustomWebApplicationFactory factory {get;}
+    public CustomWebApplicationFactory Factory {get;}
 
     public IntegrationTestFixture()
     {
@@ -22,12 +22,12 @@ public class IntegrationTestFixture
             );
         }
 
-        factory = new CustomWebApplicationFactory(connectionString);
+        Factory = new CustomWebApplicationFactory(connectionString);
  
     }
 
     public void Dispose()
     {
-        factory.Dispose();
+        Factory.Dispose();
     }
 }
