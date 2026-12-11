@@ -57,6 +57,12 @@ public class ErpUnivDbContext(DbContextOptions<ErpUnivDbContext> options, ITenan
             u.HasOne(e => e.Etablissement).WithMany()
              .HasForeignKey(u => u.EtablissementId)
              .OnDelete(DeleteBehavior.Restrict);
+
+            // Le matricule est optionnel, mais unique lorsqu'il est renseigné.
+            // Index filtré : PostgreSQL ignore les valeurs NULL.
+            u.HasIndex(x => x.Matricule)
+             .IsUnique()
+             .HasFilter("\"Matricule\" IS NOT NULL");
         });
 
         // --- 1. Établissement ---

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 
+using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -16,6 +17,7 @@ using erp_univ_back.Shared.Data;
 using erp_univ_back.Shared.Middlewares;
 using erp_univ_back.Shared.Configuration;
 using erp_univ_back.Features.Utilisateur;
+using erp_univ_back.Features.Utilisateur.Config;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -81,6 +83,11 @@ builder.Services.AddIdentityCore<UtilisateurEntity>(options =>
 
     options.User.RequireUniqueEmail = true;
 
+    // Verrouillage temporaire du compte après plusieurs échecs de connexion.
+    options.Lockout.AllowedForNewUsers = true;
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+
 })
 .AddRoles<IdentityRole<Guid>>()
 .AddEntityFrameworkStores<ErpUnivDbContext>()
@@ -113,11 +120,49 @@ builder.Services
             ValidAudience = jwtOptions.Audience,
 
             ValidateLifetime = true,
-            ClockSkew = TimeSpan.Zero
+            ClockSkew = TimeSpan.Zero,
+
+            // Indique à ASP.NET Core quels claims portent l'identité
+            // et les rôles, pour que User.Identity.Name et IsInRole
+            // fonctionnent avec les claims émis par JwtTokenService.
+            NameClaimType = ClaimTypes.Name,
+            RoleClaimType = ClaimTypes.Role
         };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(
+        AuthorizationPolicies.SuperAdminOnly,
+        policy => policy.RequireRole(UtilisateurRoles.SuperAdmin)
+    );
+
+    options.AddPolicy(
+        AuthorizationPolicies.AdminEtablissementOnly,
+        policy => policy.RequireRole(UtilisateurRoles.AdminEtablissement)
+    );
+
+    options.AddPolicy(
+        AuthorizationPolicies.GestionScolarite,
+        policy => policy.RequireRole(
+            UtilisateurRoles.AdminEtablissement,
+            UtilisateurRoles.Secretaire
+        )
+    );
+
+    options.AddPolicy(
+        AuthorizationPolicies.GestionFinances,
+        policy => policy.RequireRole(
+            UtilisateurRoles.AdminEtablissement,
+            UtilisateurRoles.Comptable
+        )
+    );
+
+    options.AddPolicy(
+        AuthorizationPolicies.Enseignant,
+        policy => policy.RequireRole(UtilisateurRoles.Professeur)
+    );
+});
 
 
 // ----------------INJECTION DES DÉPENDANCES
@@ -216,6 +261,9 @@ if (app.Environment.IsDevelopment())
 
 
 app.MapControllers();
+
+await RoleSeeder.InitialiserAsync(app.Services);
+await SuperAdminSeeder.InitialiserAsync(app.Services);
 
 app.Run();
 

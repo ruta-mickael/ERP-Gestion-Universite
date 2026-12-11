@@ -9,10 +9,13 @@ using erp_univ_back.Shared.Configuration;
 
 namespace erp_univ_back.Features.Utilisateur.Service;
 
-interface IJwtTokenService
+public record TokenGenere(string AccessToken, DateTime ExpiresAt);
+
+public interface IJwtTokenService
 {
-    Task<string> GenererTokenAsync(UtilisateurEntity utilisateur);
+    Task<TokenGenere> GenererTokenAsync(UtilisateurEntity utilisateur);
 }
+
 public class JwtTokenService(
     IOptions<JwtOptions> jwtOptions,
     UserManager<UtilisateurEntity> userManager) : IJwtTokenService
@@ -20,15 +23,26 @@ public class JwtTokenService(
     private readonly JwtOptions _jwtOptions = jwtOptions.Value;
     private readonly UserManager<UtilisateurEntity> _userManager = userManager;
 
-    public async Task<string> GenererTokenAsync(
+    public async Task<TokenGenere> GenererTokenAsync(
         UtilisateurEntity utilisateur)
     {
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, utilisateur.Id.ToString()),
             new(ClaimTypes.Name, utilisateur.UserName ?? string.Empty),
-            new(ClaimTypes.Email, utilisateur.Email ?? string.Empty)
+            new(ClaimTypes.Email, utilisateur.Email ?? string.Empty),
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
+
+        if (!string.IsNullOrWhiteSpace(utilisateur.NomComplet))
+        {
+            claims.Add(new Claim("nom_complet", utilisateur.NomComplet));
+        }
+
+        if (!string.IsNullOrWhiteSpace(utilisateur.Matricule))
+        {
+            claims.Add(new Claim("matricule", utilisateur.Matricule));
+        }
 
         // Ajouter l'établissement si l'utilisateur en possède un.
         if (utilisateur.EtablissementId.HasValue)
@@ -56,16 +70,21 @@ public class JwtTokenService(
             SecurityAlgorithms.HmacSha256
         );
 
+        var expiresAt = DateTime.UtcNow.AddMinutes(
+            _jwtOptions.ExpirationMinutes
+        );
+
         var token = new JwtSecurityToken(
             issuer: _jwtOptions.Issuer,
             audience: _jwtOptions.Audience,
             claims: claims,
-            expires: DateTime.UtcNow.AddMinutes(
-                _jwtOptions.ExpirationMinutes
-            ),
+            expires: expiresAt,
             signingCredentials: credentials
         );
 
-        return new JwtSecurityTokenHandler().WriteToken(token);
+        return new TokenGenere(
+            new JwtSecurityTokenHandler().WriteToken(token),
+            expiresAt
+        );
     }
 }
