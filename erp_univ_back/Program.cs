@@ -1,17 +1,126 @@
 
 using Scalar.AspNetCore;
-using erp_univ_back.Shared.Data;
+
 using Microsoft.EntityFrameworkCore;
-using Mapster;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using erp_univ_back.Shared.Middlewares;
+
 using FluentValidation;
+using Mapster;
+
+using erp_univ_back.Shared.Data;
+using erp_univ_back.Shared.Middlewares;
+using erp_univ_back.Shared.Configuration;
+using erp_univ_back.Features.Utilisateur;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<ErpUnivDbContext>((opt) =>
-    opt.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+// -----CONFIGURATION------------
+
+// Configuration JWT
+var jwtSection = builder.Configuration.GetSection(JwtOptions.SectionName);
+
+var jwtOptions = jwtSection.Get<JwtOptions>()
+    ?? throw new InvalidOperationException(
+        "La configuration JWT est absente."
+    );
+
+if (string.IsNullOrWhiteSpace(jwtOptions.SecretKey) ||
+    string.IsNullOrWhiteSpace(jwtOptions.Issuer) ||
+    string.IsNullOrWhiteSpace(jwtOptions.Audience))
+{
+    throw new InvalidOperationException(
+        "La configuration JWT est incomplète."
+    );
+}
+
+byte[] jwtKeyBytes;
+
+try
+{
+    jwtKeyBytes = Convert.FromBase64String(jwtOptions.SecretKey);
+}
+catch (FormatException)
+{
+    throw new InvalidOperationException(
+        "La clé secrète JWT doit être au format Base64."
+    );
+}
+
+if (jwtKeyBytes.Length < 32)
+{
+    throw new InvalidOperationException(
+        "La clé secrète JWT doit contenir au moins 32 octets."
+    );
+}
+
+builder.Services.Configure<JwtOptions>(jwtSection);
+
+
+// ----------------BASE DE DONNÉES
+
+builder.Services.AddDbContext<ErpUnivDbContext>(options =>
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("DefaultConnection")
+    )
+);
+
+// ----------------IDENTITY
+
+builder.Services.AddIdentityCore<UtilisateurEntity>(options =>
+{
+    options.Password.RequiredLength = 8;
+    options.Password.RequireDigit = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireNonAlphanumeric = false;
+
+    options.User.RequireUniqueEmail = true;
+
+})
+.AddRoles<IdentityRole<Guid>>()
+.AddEntityFrameworkStores<ErpUnivDbContext>()
+.AddSignInManager()
+.AddDefaultTokenProviders();
+
+
+// ----------------AUTHENTIFICATION JWT ET AUTORISATION
+
+builder.Services
+    .AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme =
+            JwtBearerDefaults.AuthenticationScheme;
+
+        options.DefaultChallengeScheme =
+            JwtBearerDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(jwtKeyBytes),
+
+            ValidateIssuer = true,
+            ValidIssuer = jwtOptions.Issuer,
+
+            ValidateAudience = true,
+            ValidAudience = jwtOptions.Audience,
+
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.Zero
+        };
+    });
+
+builder.Services.AddAuthorization();
+
+
+// ----------------INJECTION DES DÉPENDANCES
 
 builder.Services.AddHttpContextAccessor();
 
@@ -24,40 +133,79 @@ builder.Services.Scan(scan => scan
         c.Name.EndsWith("Repository") ||
         c.Name.EndsWith("Generator")))
     .AsImplementedInterfaces()
-    .WithScopedLifetime());
+    .WithScopedLifetime()
+);
+
+
+// --------------GESTION DES EXCEPTIONS
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
-builder.Services.AddControllers().AddJsonOptions(opt =>
-{
-    opt.JsonSerializerOptions.Converters.Add(
-        new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
 
-    opt.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
-});
+// ----------------CONTROLLERS 
+
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(
+            new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)
+        );
+
+        options.JsonSerializerOptions.ReferenceHandler =
+            ReferenceHandler.IgnoreCycles;
+    });
+
+
+//-------------DOCUMENTATION API
 
 builder.Services.AddOpenApi();
 
+
+// -------------MAPPING MAPSTER
+
 var mapsterConfig = TypeAdapterConfig.GlobalSettings;
+
 mapsterConfig.Scan(typeof(Program).Assembly);
 
 builder.Services.AddSingleton(mapsterConfig);
 builder.Services.AddMapster();
 
+
+// --------------CONFIGURATION CORS
+
 var allowOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
-    .Get<string[]>() ?? ["http://localhost:4200"];
+    .Get<string[]>()
+    ?? ["http://localhost:4200"];
 
-builder.Services.AddCors(opt =>
-    opt.AddPolicy("erp_front", policy =>
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("erp_front", policy =>
     {
         policy.WithOrigins(allowOrigins)
             .AllowAnyHeader()
             .AllowAnyMethod();
-    }));
+    });
+});
+
+
 
 var app = builder.Build();
+
+
+// ----------------MIDDLEWARES
+
+app.UseExceptionHandler();
+
+app.UseCors("erp_front");
+
+app.UseAuthentication();
+
+app.UseMiddleware<TenantMiddleware>();
+
+app.UseAuthorization();
+
 
 if (app.Environment.IsDevelopment())
 {
@@ -65,10 +213,7 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
-app.UseExceptionHandler();
-app.UseCors("erp_front");
-app.UseAuthorization();
-app.UseMiddleware<TenantMiddleware>();
+
 
 app.MapControllers();
 

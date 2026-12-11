@@ -16,8 +16,11 @@ using erp_univ_back.Features.Professeur;
 using erp_univ_back.Features.UniteEnseignement;
 using erp_univ_back.Shared.Entities;
 using erp_univ_back.Shared.Services;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using erp_univ_back.Features.Utilisateur;
+using Microsoft.AspNetCore.Identity;
 
-public class ErpUnivDbContext(DbContextOptions<ErpUnivDbContext> options, ITenantService _tenantService) : DbContext(options)
+public class ErpUnivDbContext(DbContextOptions<ErpUnivDbContext> options, ITenantService _tenantService) : IdentityDbContext<UtilisateurEntity, IdentityRole<Guid>, Guid>(options)
 {
     public DbSet<EtablissementEntity> Etablissements { get; set; } = null!;
     public DbSet<EtudiantEntity> Etudiants { get; set; } = null!;
@@ -47,6 +50,14 @@ public class ErpUnivDbContext(DbContextOptions<ErpUnivDbContext> options, ITenan
     protected override void OnModelCreating(ModelBuilder mb)
     {
         base.OnModelCreating(mb);
+        // --- 0. Utilisateur ----
+
+        mb.Entity<UtilisateurEntity>(u =>
+        {
+            u.HasOne(e => e.Etablissement).WithMany()
+             .HasForeignKey(u => u.EtablissementId)
+             .OnDelete(DeleteBehavior.Restrict);
+        });
 
         // --- 1. Établissement ---
         mb.Entity<EtablissementEntity>(e =>

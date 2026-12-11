@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideArchive,
@@ -12,19 +12,20 @@ import {
   lucidePlus,
   lucideRotateCcw,
   lucideSearch,
-  lucideSparkles
+  lucideSparkles,
 } from '@ng-icons/lucide';
 import { BrnPopoverImports } from '@spartan-ng/brain/popover';
 import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmDialogService } from '@spartan-ng/helm/dialog';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { toast } from '@spartan-ng/helm/sonner';
 import { AnneeAcademiqueFormDialogComponent } from '../../components/annee-academique-form-dialog/annee-academique-form-dialog.component';
 import { AnneeAcademiqueItem } from '../../data-access/annee-academique.model';
-import { AnneeAcademiqueService } from '../../data-access/annee-academique.service';
+import { AnneeAcademiqueService, periodeAnnee } from '../../data-access/annee-academique.service';
+
+export type FiltreStatutAnnee = 'toutes' | 'active' | 'inactive';
 
 @Component({
   selector: 'app-annee-academique-list',
@@ -35,77 +36,91 @@ import { AnneeAcademiqueService } from '../../data-access/annee-academique.servi
     HlmButtonImports,
     HlmInputImports,
     HlmBadgeImports,
-    HlmCardImports,
     HlmSkeletonImports,
-    BrnPopoverImports
+    BrnPopoverImports,
   ],
   providers: [
     provideIcons({
+      lucideArchive,
       lucideCalendar,
       lucideCalendarCheck,
-      lucideArchive,
-      lucideClock,
-      lucideSearch,
-      lucideFilter,
-      lucideRotateCcw,
-      lucidePlus,
-      lucidePencil,
       lucideCheckCircle2,
-      lucideSparkles
-    })
+      lucideClock,
+      lucideFilter,
+      lucidePencil,
+      lucidePlus,
+      lucideRotateCcw,
+      lucideSearch,
+      lucideSparkles,
+    }),
   ],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './annee-academique-list.component.html'
+  templateUrl: './annee-academique-list.component.html',
 })
-export class AnneeAcademiqueListComponent implements OnInit {
+export class AnneeAcademiqueListComponent implements OnInit, OnDestroy {
   readonly service = inject(AnneeAcademiqueService);
   private readonly _dialogService = inject(HlmDialogService);
 
-  readonly termeRecherche = signal<string>('');
-  readonly filtreStatut = signal<'toutes' | 'active' | 'inactive'>('toutes');
+  // --- État local de l'interface ---
+  readonly termeRecherche = signal('');
+  readonly filtreStatut = signal<FiltreStatutAnnee>('toutes');
 
+  // --- Valeurs dérivées ---
   readonly aDesFiltresActifs = computed(
-    () => this.termeRecherche().trim().length > 0 || this.filtreStatut() !== 'toutes'
+    () => this.termeRecherche().trim().length > 0 || this.filtreStatut() !== 'toutes',
   );
 
+  // Liste filtrée et triée (l'année la plus récente en premier)
+  readonly anneesFiltrees = computed(() => {
+    const recherche = this.termeRecherche().trim().toLowerCase();
+    const statut = this.filtreStatut();
+
+    return this.service
+      .anneeAcademiques()
+      .filter((a) => {
+        if (statut === 'active' && !a.estActive) return false;
+        if (statut === 'inactive' && a.estActive) return false;
+        return !recherche || a.libelle.toLowerCase().includes(recherche);
+      })
+      .sort((a, b) => b.dateDebut.localeCompare(a.dateDebut));
+  });
+
+  readonly periode = periodeAnnee;
+
+  // --- Cycle de vie ---
   ngOnInit(): void {
-    this.appliquerFiltres();
+    this.service.getAllAnneeAcademique();
   }
 
+  ngOnDestroy(): void {
+    // L'état du service survit à la page : on évite qu'une ancienne erreur réapparaisse
+    this.service.anneeAcademiqueState.reset();
+    this.service.activateAnneeAcademiqueState.reset();
+  }
+
+  // --- Filtres ---
   onRechercheInput(event: Event): void {
-    const valeur = (event.target as HTMLInputElement).value;
-    this.termeRecherche.set(valeur);
-    this.appliquerFiltres();
+    this.termeRecherche.set((event.target as HTMLInputElement).value);
   }
 
-  definirStatut(statut: 'toutes' | 'active' | 'inactive'): void {
+  definirStatut(statut: FiltreStatutAnnee): void {
     this.filtreStatut.set(statut);
-    this.appliquerFiltres();
   }
 
   reinitialiserFiltres(): void {
     this.termeRecherche.set('');
     this.filtreStatut.set('toutes');
-    this.appliquerFiltres();
   }
 
-  private appliquerFiltres(): void {
-    this.service.charger({
-      recherche: this.termeRecherche(),
-      estActive: this.filtreStatut()
-    });
-  }
-
+  // --- Actions ---
   ouvrirCreation(): void {
     const ref = this._dialogService.open(AnneeAcademiqueFormDialogComponent, {
       context: {},
-      contentClass: 'sm:max-w-lg'
+      contentClass: 'sm:max-w-md',
     });
 
-    ref.closed$.subscribe((res: unknown) => {
-      const result = res as { action?: string; libelle?: string } | undefined;
-      if (result?.action === 'cree') {
-        toast.success(`Année académique ${result.libelle} créée avec succès.`);
+    ref.closed$.subscribe((res: any) => {
+      if (res?.action === 'cree') {
+        toast.success(`L'année « ${res.libelle} » a été créée avec succès.`);
       }
     });
   }
@@ -113,36 +128,23 @@ export class AnneeAcademiqueListComponent implements OnInit {
   ouvrirModification(annee: AnneeAcademiqueItem): void {
     const ref = this._dialogService.open(AnneeAcademiqueFormDialogComponent, {
       context: { annee },
-      contentClass: 'sm:max-w-lg'
+      contentClass: 'sm:max-w-md',
     });
 
-    ref.closed$.subscribe((res: unknown) => {
-      const result = res as { action?: string; libelle?: string } | undefined;
-      if (result?.action === 'modifie') {
-        toast.success(`Année académique ${result.libelle} mise à jour.`);
+    ref.closed$.subscribe((res: any) => {
+      if (res?.action === 'modifie') {
+        toast.success(`L'année « ${res.libelle} » a été mise à jour.`);
       }
     });
   }
 
   activerAnnee(annee: AnneeAcademiqueItem): void {
-    if (annee.estActive) return;
-    this.service.definirActive(annee.id).subscribe({
-      next: () => {
-        toast.success(`L'année ${annee.libelle} est désormais l'année active.`);
-      },
-      error: () => {
-        toast.error("Impossible d'activer cette année académique.");
-      }
+    this.service.activateAnneeAcademique(annee.id).subscribe({
+      next: () => toast.success(`L'année « ${annee.libelle} » est maintenant l'année active.`),
+      error: () =>
+        toast.error(
+          this.service.activateAnneeAcademiqueState.error() ?? "Impossible d'activer l'année.",
+        ),
     });
-  }
-
-  dureeEnMois(annee: AnneeAcademiqueItem): number {
-    const d1 = new Date(annee.dateDebut);
-    const d2 = new Date(annee.dateFin);
-    if (Number.isNaN(d1.getTime()) || Number.isNaN(d2.getTime())) return 0;
-    return Math.max(
-      1,
-      (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth())
-    );
   }
 }

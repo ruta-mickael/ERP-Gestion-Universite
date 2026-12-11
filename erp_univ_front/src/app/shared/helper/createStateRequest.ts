@@ -1,9 +1,5 @@
 import { signal } from '@angular/core';
 
-/**
- * État d'UNE opération (liste, stats, création, modification...).
- * Chaque opération a ses propres signaux loading / error.
- */
 export function CreateStateRequest() {
   const _isLoading = signal<boolean>(false);
   const _isError = signal<string | null>(null);
@@ -20,6 +16,7 @@ export function CreateStateRequest() {
     },
     fail: (message: string) => {
       _isError.set(message);
+      _isLoading.set(false)
     },
     reset: () => {
       _isLoading.set(false);

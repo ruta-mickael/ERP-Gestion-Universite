@@ -11,6 +11,7 @@ import {
   StatEtablissementResponse,
   UpdateEtablissementRequest,
 } from './etablissement.model';
+import { extraireErreurMsg } from '../../../shared/helper/extraireErreurMsg';
 
 @Injectable({
   providedIn: 'root',
@@ -77,7 +78,7 @@ export class EtablissementService {
         },
         error: (err) =>
           this.statsState.fail(
-            this.extraireMessage(err, 'Impossible de charger les statistiques des établissements.'),
+            extraireErreurMsg(err, 'Impossible de charger les statistiques des établissements.'),
           ),
       });
   }
@@ -113,7 +114,7 @@ export class EtablissementService {
         },
         error: (err) =>
           this.listeState.fail(
-            this.extraireMessage(err, 'Impossible de charger la liste des établissements.'),
+            extraireErreurMsg(err, 'Impossible de charger la liste des établissements.'),
           ),
       });
   }
@@ -127,7 +128,7 @@ export class EtablissementService {
         this.getStat()
       }),
       catchError((err) => {
-        this.creationState.fail(this.extraireMessage(err, "Impossible de créer l'établissement."));
+        this.creationState.fail(extraireErreurMsg(err, "Impossible de créer l'établissement."));
         return throwError(() => err);
       }),
       finalize(() => this.creationState.stop()),
@@ -143,7 +144,7 @@ export class EtablissementService {
         this.getStat()
       } ),
       catchError((err) => {
-        this.modifState.fail(this.extraireMessage(err, "Impossible de modifier l'établissement."));
+        this.modifState.fail(extraireErreurMsg(err, "Impossible de modifier l'établissement."));
         return throwError(() => err);
       }),
       finalize(() => this.modifState.stop()),
@@ -156,17 +157,12 @@ export class EtablissementService {
     return this.http.delete<{ message: string }>(`${this.apiUrl}/${id}`).pipe(
       catchError((err) => {
         this.suppressionState.fail(
-          this.extraireMessage(err, "Impossible de supprimer l'établissement."),
+          extraireErreurMsg(err, "Impossible de supprimer l'établissement."),
         );
         return throwError(() => err);
       }),
       finalize(() => this.suppressionState.stop()),
     );
-  }
-
-  // ------------- Méthodes privées -------------
-  private extraireMessage(err: any, messageParDefaut: string): string {
-    return err?.error?.message ?? messageParDefaut;
   }
 
   private appliquerDonneesPaginees(data: PagedEtablissementsResponse): void {

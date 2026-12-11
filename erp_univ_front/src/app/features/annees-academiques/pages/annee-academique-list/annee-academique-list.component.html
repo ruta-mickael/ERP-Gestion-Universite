@@ -3,7 +3,7 @@
   <!-- 1. CARTES KPI                                            -->
   <!-- ======================================================== -->
   <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 w-full min-w-0">
-    <!-- KPI 1 : Total Années -->
+    <!-- KPI 1 : Total -->
     <div class="rounded-md border border-border bg-card p-4">
       <div class="flex items-center justify-between">
         <span class="text-xs font-semibold text-muted-foreground">Exercices</span>
@@ -22,11 +22,13 @@
       </div>
     </div>
 
-    <!-- KPI 2 : Année Active -->
+    <!-- KPI 2 : Année active -->
     <div class="rounded-md border border-border bg-card p-4">
       <div class="flex items-center justify-between">
         <span class="text-xs font-semibold text-muted-foreground">Année Active</span>
-        <div class="flex h-8 w-8 items-center justify-center rounded-sm bg-emerald-50 text-emerald-700">
+        <div
+          class="flex h-8 w-8 items-center justify-center rounded-sm bg-emerald-50 text-emerald-700"
+        >
           <ng-icon name="lucideCalendarCheck" size="1.1rem" />
         </div>
       </div>
@@ -40,7 +42,7 @@
       </div>
     </div>
 
-    <!-- KPI 3 : Archivées / Prévisionnelles -->
+    <!-- KPI 3 : Autres années -->
     <div class="rounded-md border border-border bg-card p-4">
       <div class="flex items-center justify-between">
         <span class="text-xs font-semibold text-muted-foreground">Autres Années</span>
@@ -55,27 +57,46 @@
         <span class="text-[11px] font-medium text-muted-foreground">Inactives</span>
       </div>
       <div class="mt-2 text-[11px] text-muted-foreground">
-        <span>Clôturées ou planifiées</span>
+        <span>
+          {{ service.kpiPlanifiees() }} planifiée(s) · {{ service.kpiTerminees() }} terminée(s)
+        </span>
       </div>
     </div>
 
-    <!-- KPI 4 : Durée moyenne -->
+    <!-- KPI 4 : Progression de l'année active -->
     <div class="rounded-md border border-border bg-card p-4">
       <div class="flex items-center justify-between">
-        <span class="text-xs font-semibold text-muted-foreground">Durée Moyenne</span>
-        <div class="flex h-8 w-8 items-center justify-center rounded-sm bg-indigo-50 text-indigo-700">
+        <span class="text-xs font-semibold text-muted-foreground">Progression</span>
+        <div
+          class="flex h-8 w-8 items-center justify-center rounded-sm bg-indigo-50 text-indigo-700"
+        >
           <ng-icon name="lucideClock" size="1.1rem" />
         </div>
       </div>
-      <div class="mt-2 flex items-baseline gap-2">
-        <span class="text-2xl font-bold tracking-tight text-foreground">
-          {{ service.kpiDureeMoyenneMois() }}
-        </span>
-        <span class="text-[11px] font-medium text-muted-foreground">Mois / an</span>
-      </div>
-      <div class="mt-2 text-[11px] text-muted-foreground">
-        <span>Amplitude calendrier</span>
-      </div>
+
+      @if (service.progressionActive(); as p) {
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-2xl font-bold tracking-tight text-foreground">
+            {{ p.pourcentage }}%
+          </span>
+          <span class="text-[11px] font-medium text-muted-foreground">écoulée</span>
+        </div>
+        <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+          <div class="h-full rounded-full bg-indigo-500" [style.width.%]="p.pourcentage"></div>
+        </div>
+        <div class="mt-2 text-[11px] text-muted-foreground">
+          @if (p.terminee) {
+            <span class="font-medium text-amber-700">
+              Date de fin dépassée : activez la nouvelle année
+            </span>
+          } @else {
+            <span>{{ p.joursRestants }} jours restants</span>
+          }
+        </div>
+      } @else {
+        <div class="mt-2 text-2xl font-bold tracking-tight text-muted-foreground">-</div>
+        <div class="mt-2 text-[11px] text-muted-foreground">Aucune année active</div>
+      }
     </div>
   </div>
 
@@ -148,7 +169,7 @@
         </div>
 
         <!-- Popover Filtre (< 1024px) -->
-        <brn-popover sideOffset="6" align="start" class="lg:hidden shrink-0">
+        <brn-popover [sideOffset]="6" align="start" class="lg:hidden shrink-0">
           <button
             brnPopoverTrigger
             type="button"
@@ -159,7 +180,9 @@
           >
             <ng-icon name="lucideFilter" size="0.9rem" />
             @if (filtreStatut() !== 'toutes') {
-              <span class="absolute -top-1 -right-1 size-2 rounded-full bg-primary ring-2 ring-card"></span>
+              <span
+                class="absolute -top-1 -right-1 size-2 rounded-full bg-primary ring-2 ring-card"
+              ></span>
             }
           </button>
           <div
@@ -206,7 +229,12 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button type="button" hlmBtn (click)="ouvrirCreation()" class="hidden sm:inline-flex shrink-0">
+        <button
+          type="button"
+          hlmBtn
+          (click)="ouvrirCreation()"
+          class="hidden sm:inline-flex shrink-0"
+        >
           <ng-icon name="lucidePlus" size="0.95rem" />
           <span>Nouvelle année</span>
         </button>
@@ -214,10 +242,28 @@
     </div>
   </div>
 
+  <!-- Bandeau d'erreur de chargement (état du service) -->
+  @if (service.anneeAcademiqueState.error(); as erreur) {
+    <div
+      class="flex items-center justify-between gap-3 rounded-sm border border-destructive/20 bg-destructive/10 p-3 text-xs font-medium text-destructive"
+    >
+      <span>{{ erreur }}</span>
+      <button
+        type="button"
+        hlmBtn
+        variant="outline"
+        size="sm"
+        (click)="service.getAllAnneeAcademique()"
+      >
+        Réessayer
+      </button>
+    </div>
+  }
+
   <!-- ======================================================== -->
   <!-- 3. LISTE EN CARTES                                       -->
   <!-- ======================================================== -->
-  @if (service.isLoading()) {
+  @if (service.anneeAcademiqueState.loading()) {
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 mt-4">
       @for (i of [1, 2, 3]; track i) {
         <div class="rounded-md border border-border bg-card p-5 space-y-3">
@@ -227,27 +273,44 @@
         </div>
       }
     </div>
-  } @else if (service.annees().length === 0) {
+  } @else if (anneesFiltrees().length === 0) {
     <div
       class="flex flex-col items-center justify-center rounded-md border border-dashed border-border bg-card/50 px-6 py-14 text-center mt-4"
     >
-      <div class="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+      <div
+        class="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground"
+      >
         <ng-icon name="lucideCalendar" size="1.5rem" />
       </div>
       <h3 class="mt-3 text-sm font-semibold text-foreground">Aucune année académique trouvée</h3>
       <p class="mt-1 max-w-sm text-xs text-muted-foreground">
-        Créez une nouvelle année académique ou modifiez vos filtres.
+        @if (aDesFiltresActifs()) {
+          Aucune année ne correspond à vos filtres.
+        } @else {
+          Créez votre première année académique pour commencer.
+        }
       </p>
-      <button type="button" hlmBtn class="mt-4" (click)="ouvrirCreation()">
-        <ng-icon name="lucidePlus" size="0.9rem" />
-        Nouvelle année
-      </button>
+      @if (aDesFiltresActifs()) {
+        <button
+          type="button"
+          hlmBtn
+          variant="outline"
+          class="mt-4"
+          (click)="reinitialiserFiltres()"
+        >
+          Réinitialiser les filtres
+        </button>
+      } @else {
+        <button type="button" hlmBtn class="mt-4" (click)="ouvrirCreation()">
+          <ng-icon name="lucidePlus" size="0.9rem" />
+          Nouvelle année
+        </button>
+      }
     </div>
   } @else {
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 mt-4">
-      @for (annee of service.annees(); track annee.id) {
+      @for (annee of anneesFiltrees(); track annee.id) {
         <div
-          hlmCard
           [class]="
             annee.estActive
               ? 'flex flex-col justify-between rounded-md border-2 border-emerald-500/40 bg-card p-5'
@@ -264,12 +327,25 @@
                       : 'flex h-10 w-10 items-center justify-center rounded-sm bg-primary/10 text-primary'
                   "
                 >
-                  <ng-icon [name]="annee.estActive ? 'lucideCalendarCheck' : 'lucideCalendar'" size="1.15rem" />
+                  <ng-icon
+                    [name]="annee.estActive ? 'lucideCalendarCheck' : 'lucideCalendar'"
+                    size="1.15rem"
+                  />
                 </div>
                 <div>
                   <h3 class="text-base font-bold text-foreground">{{ annee.libelle }}</h3>
                   <p class="text-[11px] text-muted-foreground">
-                    Durée : {{ dureeEnMois(annee) }} mois
+                    @switch (periode(annee)) {
+                      @case ('a_venir') {
+                        À venir
+                      }
+                      @case ('en_cours') {
+                        En cours
+                      }
+                      @default {
+                        Terminée
+                      }
+                    }
                   </p>
                 </div>
               </div>
@@ -296,22 +372,21 @@
             <div class="mt-4 rounded-sm bg-muted/40 p-3 text-xs space-y-1.5">
               <div class="flex items-center justify-between">
                 <span class="text-muted-foreground">Début</span>
-                <span class="font-medium text-foreground">{{ annee.dateDebut | date: 'dd MMM yyyy' }}</span>
+                <span class="font-medium text-foreground">{{
+                  annee.dateDebut | date: 'dd MMM yyyy'
+                }}</span>
               </div>
               <div class="flex items-center justify-between">
                 <span class="text-muted-foreground">Fin</span>
-                <span class="font-medium text-foreground">{{ annee.dateFin | date: 'dd MMM yyyy' }}</span>
+                <span class="font-medium text-foreground">{{
+                  annee.dateFin | date: 'dd MMM yyyy'
+                }}</span>
               </div>
             </div>
           </div>
 
           <div class="mt-4 flex items-center justify-between gap-2 border-t border-border pt-3">
-            <button
-              type="button"
-              hlmBtn
-              variant="outline"
-              (click)="ouvrirModification(annee)"
-            >
+            <button type="button" hlmBtn variant="outline" (click)="ouvrirModification(annee)">
               <ng-icon name="lucidePencil" size="0.85rem" />
               <span>Modifier</span>
             </button>
@@ -321,6 +396,7 @@
                 type="button"
                 hlmBtn
                 variant="secondary"
+                [disabled]="service.activateAnneeAcademiqueState.loading()"
                 (click)="activerAnnee(annee)"
               >
                 <ng-icon name="lucideCheckCircle2" size="0.85rem" />

@@ -1,151 +1,142 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Observable, catchError, finalize, of, tap } from 'rxjs';
+import { Observable, catchError, finalize, tap, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { INITIAL_MOCK_ANNEES_ACADEMIQUES } from './annee-academique.mock';
+import { CreateStateRequest } from '../../../shared/helper/createStateRequest';
+import { extraireErreurMsg } from '../../../shared/helper/extraireErreurMsg';
 import {
   AnneeAcademiqueItem,
   CreateAnneeAcademiqueRequest,
-  GetAllAnneesAcademiquesFilter,
-  UpdateAnneeAcademiqueRequest
+  CreateAnneeAcademiqueResponse,
+  UpdateAnneeAcademiqueRequest,
 } from './annee-academique.model';
 
-@Injectable({
-  providedIn: 'root'
-})
+export type PeriodeAnnee = 'a_venir' | 'en_cours' | 'terminee';
+
+// Situation d'une année par rapport à aujourd'hui (indépendante de "estActive")
+export function periodeAnnee(a: Pick<AnneeAcademiqueItem, 'dateDebut' | 'dateFin'>): PeriodeAnnee {
+  const maintenant = Date.now();
+  if (new Date(a.dateDebut).getTime() > maintenant) return 'a_venir';
+  if (new Date(a.dateFin).getTime() < maintenant) return 'terminee';
+  return 'en_cours';
+}
+
+@Injectable({ providedIn: 'root' })
 export class AnneeAcademiqueService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = `${environment.apiUrl}/annees-academiques`;
+  private readonly url = `${environment.apiUrl}/annees-academiques`;
 
-  private readonly _store = signal<AnneeAcademiqueItem[]>(INITIAL_MOCK_ANNEES_ACADEMIQUES);
-  readonly annees = signal<AnneeAcademiqueItem[]>(INITIAL_MOCK_ANNEES_ACADEMIQUES);
-  readonly isLoading = signal<boolean>(false);
+  // --------- États des opérations ---------
+  readonly anneeAcademiqueState = CreateStateRequest();
+  readonly createAnneeAcademiqueState = CreateStateRequest();
+  readonly updateAnneeAcademiqueState = CreateStateRequest();
+  readonly activateAnneeAcademiqueState = CreateStateRequest();
 
-  // --- KPIs calculés ---
-  readonly kpiTotal = computed(() => this._store().length);
-  readonly anneeActive = computed(() => this._store().find((a) => a.estActive) ?? null);
-  readonly kpiArchivees = computed(() => this._store().filter((a) => !a.estActive).length);
-  readonly kpiDureeMoyenneMois = computed(() => {
-    const liste = this._store();
-    if (liste.length === 0) return 0;
-    const totalMois = liste.reduce((acc, item) => {
-      const d1 = new Date(item.dateDebut);
-      const d2 = new Date(item.dateFin);
-      if (Number.isNaN(d1.getTime()) || Number.isNaN(d2.getTime())) return acc;
-      const mois = (d2.getFullYear() - d1.getFullYear()) * 12 + (d2.getMonth() - d1.getMonth());
-      return acc + Math.max(1, mois);
-    }, 0);
-    return Math.round(totalMois / liste.length);
+  // --------- Données ---------
+  private readonly _anneAcademiques = signal<AnneeAcademiqueItem[]>([]);
+  readonly anneeAcademiques = this._anneAcademiques.asReadonly();
+
+  // --------- KPI dérivés de la liste ---------
+  readonly kpiTotal = computed(() => this._anneAcademiques().length);
+
+  readonly anneeActive = computed(
+    () => this._anneAcademiques().find((a) => a.estActive) ?? null,
+  );
+
+  readonly kpiArchivees = computed(
+    () => this._anneAcademiques().filter((a) => !a.estActive).length,
+  );
+
+  readonly kpiPlanifiees = computed(
+    () =>
+      this._anneAcademiques().filter((a) => !a.estActive && periodeAnnee(a) === 'a_venir').length,
+  );
+
+  readonly kpiTerminees = computed(
+    () => this._anneAcademiques().filter((a) => periodeAnnee(a) === 'terminee').length,
+  );
+
+  // Avancement de l'année active : pourcentage écoulé et jours restants
+  readonly progressionActive = computed(() => {
+    const a = this.anneeActive();
+    if (!a) return null;
+
+    const debut = new Date(a.dateDebut).getTime();
+    const fin = new Date(a.dateFin).getTime();
+    const total = fin - debut;
+    if (total <= 0) return null;
+
+    const maintenant = Date.now();
+    const pourcentage = Math.min(100, Math.max(0, ((maintenant - debut) / total) * 100));
+    const joursRestants = Math.max(0, Math.ceil((fin - maintenant) / 86_400_000));
+
+    return { pourcentage: Math.round(pourcentage), joursRestants, terminee: maintenant > fin };
   });
 
-  charger(filtre?: GetAllAnneesAcademiquesFilter): void {
-    this.isLoading.set(true);
-
-    let params = new HttpParams();
-    if (filtre?.recherche?.trim()) {
-      params = params.set('recherche', filtre.recherche.trim());
-    }
-    if (filtre?.estActive === 'active') {
-      params = params.set('estActive', 'true');
-    } else if (filtre?.estActive === 'inactive') {
-      params = params.set('estActive', 'false');
-    }
-
+  // --------- Lecture ---------
+  getAllAnneeAcademique(): void {
+    this.anneeAcademiqueState.start();
     this.http
-      .get<AnneeAcademiqueItem[]>(this.apiUrl, { params })
-      .pipe(
-        catchError(() => of(this.filtrerLocalement(filtre))),
-        finalize(() => this.isLoading.set(false))
-      )
-      .subscribe((res) => {
-        const trie = [...(res ?? [])].sort((a, b) => {
-          if (a.estActive !== b.estActive) return a.estActive ? -1 : 1;
-          return b.dateDebut.localeCompare(a.dateDebut);
-        });
-        this.annees.set(trie);
+      .get<AnneeAcademiqueItem[]>(this.url)
+      .pipe(finalize(() => this.anneeAcademiqueState.stop()))
+      .subscribe({
+        next: (res) => this._anneAcademiques.set(res),
+        error: (err) =>
+          this.anneeAcademiqueState.fail(
+            extraireErreurMsg(err, 'Impossible de charger la liste des années académiques.'),
+          ),
       });
   }
 
-  private filtrerLocalement(filtre?: GetAllAnneesAcademiquesFilter): AnneeAcademiqueItem[] {
-    let liste = [...this._store()];
+  // --------- Écriture ---------
+  createAnneeAcademique(
+    payload: CreateAnneeAcademiqueRequest,
+  ): Observable<CreateAnneeAcademiqueResponse> {
+    this.createAnneeAcademiqueState.start();
 
-    if (filtre?.recherche?.trim()) {
-      const q = filtre.recherche.toLowerCase().trim();
-      liste = liste.filter((a) => a.libelle.toLowerCase().includes(q));
-    }
-
-    if (filtre?.estActive === 'active') {
-      liste = liste.filter((a) => a.estActive);
-    } else if (filtre?.estActive === 'inactive') {
-      liste = liste.filter((a) => !a.estActive);
-    }
-
-    return liste;
-  }
-
-  creer(nouveau: CreateAnneeAcademiqueRequest): Observable<AnneeAcademiqueItem> {
-    const maintenant = new Date().toISOString();
-    const itemCree: AnneeAcademiqueItem = {
-      id: `aa-${Date.now()}`,
-      libelle: nouveau.libelle.trim(),
-      dateDebut: nouveau.dateDebut,
-      dateFin: nouveau.dateFin,
-      estActive: Boolean(nouveau.estActive),
-      dateCreation: maintenant,
-      dateModification: maintenant
-    };
-
-    return this.http.post<AnneeAcademiqueItem>(this.apiUrl, nouveau).pipe(
-      catchError(() => of(itemCree)),
-      tap((res) => {
-        const cree = res?.id ? res : itemCree;
-        this._store.update((liste) => {
-          const base = cree.estActive
-            ? liste.map((a) => ({ ...a, estActive: false }))
-            : liste;
-          return [cree, ...base];
-        });
-        this.charger();
-      })
-    );
-  }
-
-  modifier(id: string, modif: UpdateAnneeAcademiqueRequest): Observable<AnneeAcademiqueItem> {
-    return this.http.put<AnneeAcademiqueItem>(`${this.apiUrl}/${id}`, modif).pipe(
-      catchError(() => {
-        const existant = this._store().find((a) => a.id === id);
-        if (!existant) throw new Error('Année académique introuvable');
-        return of({
-          ...existant,
-          libelle: modif.libelle.trim(),
-          dateDebut: modif.dateDebut,
-          dateFin: modif.dateFin,
-          dateModification: new Date().toISOString()
-        });
+    return this.http.post<CreateAnneeAcademiqueResponse>(this.url, payload).pipe(
+      tap(() => this.getAllAnneeAcademique()),
+      catchError((err) => {
+        this.createAnneeAcademiqueState.fail(
+          extraireErreurMsg(err, "Impossible de créer l'année académique."),
+        );
+        return throwError(() => err);
       }),
-      tap((res) => {
-        this._store.update((liste) =>
-          liste.map((a) => (a.id === id ? { ...a, ...res } : a))
-        );
-        this.charger();
-      })
+      finalize(() => this.createAnneeAcademiqueState.stop()),
     );
   }
 
-  definirActive(id: string): Observable<{ message?: string }> {
-    return this.http.patch<{ message?: string }>(`${this.apiUrl}/${id}/active`, {}).pipe(
-      catchError(() => of({ message: 'Année activée localement' })),
-      tap(() => {
-        const maintenant = new Date().toISOString();
-        this._store.update((liste) =>
-          liste.map((a) => ({
-            ...a,
-            estActive: a.id === id,
-            dateModification: a.id === id ? maintenant : a.dateModification
-          }))
+  updateAnneeAcademique(
+    id: string,
+    payload: UpdateAnneeAcademiqueRequest,
+  ): Observable<AnneeAcademiqueItem> {
+    this.updateAnneeAcademiqueState.start();
+
+    return this.http.put<AnneeAcademiqueItem>(`${this.url}/${id}`, payload).pipe(
+      tap(() => this.getAllAnneeAcademique()),
+      catchError((err) => {
+        this.updateAnneeAcademiqueState.fail(
+          extraireErreurMsg(err, "Impossible de modifier l'année académique."),
         );
-        this.charger();
-      })
+        return throwError(() => err);
+      }),
+      finalize(() => this.updateAnneeAcademiqueState.stop()),
+    );
+  }
+
+  // Définit cette année comme active (le backend désactive les autres)
+  activateAnneeAcademique(id: string): Observable<void> {
+    this.activateAnneeAcademiqueState.start();
+
+    return this.http.put<void>(`${this.url}/${id}/activer`, {}).pipe(
+      tap(() => this.getAllAnneeAcademique()),
+      catchError((err) => {
+        this.activateAnneeAcademiqueState.fail(
+          extraireErreurMsg(err, "Impossible d'activer l'année académique."),
+        );
+        return throwError(() => err);
+      }),
+      finalize(() => this.activateAnneeAcademiqueState.stop()),
     );
   }
 }
