@@ -14,6 +14,7 @@ public record GetEtablissementByIdResponse(
     string? SiteWeb,
     string? Logo,
     string? Sigle,
+    string Code,
     string? Description,
     StatusEtablissement Statut,
     DateTime DateCreation,

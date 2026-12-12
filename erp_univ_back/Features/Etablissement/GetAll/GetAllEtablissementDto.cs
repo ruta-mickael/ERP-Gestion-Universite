@@ -24,6 +24,7 @@ public record GetAllEtablissementResponse(
     string? SiteWeb,
     string? Logo,
     string? Sigle,
+    string Code,
     string? Description,
     int NombreProf,
     int NombreEtu,

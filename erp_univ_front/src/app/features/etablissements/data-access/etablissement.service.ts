@@ -5,6 +5,7 @@ import { environment } from '../../../../environments/environment';
 import { CreateStateRequest } from '../../../shared/helper/createStateRequest';
 import {
   CreateEtablissementRequest,
+  CreateEtablissementResponse,
   EtablissementItem,
   GetAllEtablissementsFilter,
   PagedEtablissementsResponse,
@@ -120,12 +121,11 @@ export class EtablissementService {
   }
 
   // ------------- Écriture -------------
-  creer(nouveau: CreateEtablissementRequest): Observable<EtablissementItem> {
+  creer(nouveau: CreateEtablissementRequest): Observable<CreateEtablissementResponse> {
     this.creationState.start();
-    return this.http.post<EtablissementItem>(this.apiUrl, nouveau).pipe(
+    return this.http.post<CreateEtablissementResponse>(this.apiUrl, nouveau).pipe(
       tap(res=>{
-        this.getAllEtab(),
-        this.getStat()
+       this.rafrachir()
       }),
       catchError((err) => {
         this.creationState.fail(extraireErreurMsg(err, "Impossible de créer l'établissement."));
@@ -140,8 +140,7 @@ export class EtablissementService {
 
     return this.http.put<EtablissementItem>(`${this.apiUrl}/${id}`, modif).pipe(
       tap(res =>{
-        this.getAllEtab(),
-        this.getStat()
+        this.rafrachir()
       } ),
       catchError((err) => {
         this.modifState.fail(extraireErreurMsg(err, "Impossible de modifier l'établissement."));
@@ -155,6 +154,9 @@ export class EtablissementService {
     this.suppressionState.start();
 
     return this.http.delete<{ message: string }>(`${this.apiUrl}/${id}`).pipe(
+      tap(res =>{
+        this.rafrachir()
+      } ),
       catchError((err) => {
         this.suppressionState.fail(
           extraireErreurMsg(err, "Impossible de supprimer l'établissement."),
@@ -173,4 +175,12 @@ export class EtablissementService {
     this._aPagePrecedente.set(Boolean(data.aPagePrecedente));
     this._aPageSuivante.set(Boolean(data.aPageSuivante));
   }
+
+  private rafrachir ():void{
+        this.getAllEtab(),
+        this.getStat()
+  }
 }
+
+
+// 5cYPP7FquHfJN? mot de passe eni

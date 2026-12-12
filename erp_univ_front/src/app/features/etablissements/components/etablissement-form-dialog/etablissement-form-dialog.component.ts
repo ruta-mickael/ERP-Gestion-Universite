@@ -2,15 +2,26 @@ import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideBuilding2, lucideChevronDown, lucideLoader2, lucideX } from '@ng-icons/lucide';
+import {
+  lucideBuilding2,
+  lucideCheck,
+  lucideChevronDown,
+  lucideCopy,
+  lucideKeyRound,
+  lucideLoader2,
+  lucideShieldCheck,
+  lucideX,
+} from '@ng-icons/lucide';
 import { BrnDialogRef, injectBrnDialogContext } from '@spartan-ng/brain/dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
+import { extraireErreurMsg } from '../../../../shared/helper/extraireErreurMsg';
 import {
   CreateEtablissementRequest,
+  CreateEtablissementResponse,
   EtablissementItem,
   StatutEtablissement,
   TypeEtablissement,
@@ -23,8 +34,10 @@ export interface EtablissementFormDialogContext {
   etablissement?: EtablissementItem;
 }
 
+// Mêmes règles que CreateEtablissementValidator côté backend
 const CODE_REGEX = /^[A-Z0-9]{2,20}$/;
-const TELEPHONE_REGEX = /^(\+261|0)(\s?\d){9}$/;
+const TELEPHONE_REGEX = /^\+?[0-9 ]{8,20}$/;
+const EMAIL_REGEX = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const URL_REGEX = /^https?:\/\/\S+$/i;
 
 // Chaîne vide -> null (pour ne pas stocker "" en base)
@@ -50,7 +63,18 @@ const versCode = (texte: string): string =>
     HlmTextareaImports,
     HlmDialogImports,
   ],
-  providers: [provideIcons({ lucideBuilding2, lucideChevronDown, lucideLoader2, lucideX })],
+  providers: [
+    provideIcons({
+      lucideBuilding2,
+      lucideCheck,
+      lucideChevronDown,
+      lucideCopy,
+      lucideKeyRound,
+      lucideLoader2,
+      lucideShieldCheck,
+      lucideX,
+    }),
+  ],
   templateUrl: './etablissement-form-dialog.component.html',
 })
 export class EtablissementFormDialogComponent implements OnInit {
@@ -67,24 +91,36 @@ export class EtablissementFormDialogComponent implements OnInit {
   readonly afficherPlus = signal<boolean>(false);
   readonly isSubmitting = signal<boolean>(false);
   readonly messageErreur = signal<string | null>(null);
+  readonly resultatCreation = signal<CreateEtablissementResponse | null>(null);
+  readonly motDePasseCopie = signal<boolean>(false);
 
   readonly form = this._fb.nonNullable.group({
     nom: ['', [Validators.required, Validators.maxLength(200)]],
-    sigle: ['', [Validators.required, Validators.maxLength(20)]],
+    sigle: ['', [Validators.required, Validators.maxLength(30)]],
     code: ['', [Validators.required, Validators.pattern(CODE_REGEX)]],
     type: ['prive' as TypeEtablissement, [Validators.required]],
-    responsableNom: ['', [Validators.maxLength(100)]],
-    responsableTitre: ['Doyen de Faculté', [Validators.maxLength(50)]],
     adresse: ['', [Validators.required, Validators.maxLength(200)]],
     codePostal: ['101', [Validators.maxLength(10)]],
     ville: ['Antananarivo', [Validators.required, Validators.maxLength(50)]],
     pays: ['Madagascar', [Validators.required, Validators.maxLength(100)]],
-    telephone: ['', [Validators.required, Validators.pattern(TELEPHONE_REGEX)]],
-    email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
+    telephone: ['', [Validators.required, Validators.maxLength(20), Validators.pattern(TELEPHONE_REGEX)]],
+    email: ['', [Validators.required, Validators.pattern(EMAIL_REGEX), Validators.maxLength(100)]],
     siteWeb: ['', [Validators.maxLength(100), Validators.pattern(URL_REGEX)]],
-    capaciteAccueil: [1500 as number | null, [Validators.min(10)]],
     description: ['', [Validators.maxLength(500)]],
     statut: ['actif' as StatutEtablissement],
+    // Premier administrateur : obligatoire en création, inutilisé en édition.
+    // Le mot de passe n'est pas demandé : il est généré par le backend.
+    adminEmail: [
+      '',
+      this.isEdition
+        ? []
+        : [Validators.required, Validators.pattern(EMAIL_REGEX), Validators.maxLength(100)],
+    ],
+    adminNomComplet: [
+      '',
+      this.isEdition ? [] : [Validators.required, Validators.maxLength(150)],
+    ],
+    adminTelephone: ['', [Validators.maxLength(20), Validators.pattern(TELEPHONE_REGEX)]],
   });
 
   ngOnInit(): void {
@@ -93,7 +129,7 @@ export class EtablissementFormDialogComponent implements OnInit {
       this.form.patchValue({
         nom: e.nom,
         sigle: e.sigle,
-        code: e.code,
+        code: e.code ?? '',
         type: (e.type.toLowerCase() ?? 'prive') as TypeEtablissement,
         adresse: e.adresse,
         codePostal: e.codePostal ?? '',
@@ -108,6 +144,11 @@ export class EtablissementFormDialogComponent implements OnInit {
 
       // Le code sert d'identifiant dans les matricules et les reçus : non modifiable
       this.form.controls.code.disable();
+
+      // Le compte administrateur initial ne concerne que la création
+      this.form.controls.adminEmail.disable();
+      this.form.controls.adminNomComplet.disable();
+      this.form.controls.adminTelephone.disable();
     } else {
       // Création : le code suit le sigle tant que l'utilisateur ne l'a pas modifié lui-même
       this.form.controls.sigle.valueChanges
@@ -133,7 +174,22 @@ export class EtablissementFormDialogComponent implements OnInit {
   }
 
   fermer(): void {
-    this._dialogRef.close();
+    // Après une création réussie, on transmet le résultat (avec le nom)
+    // pour que la page parente affiche sa notification de succès.
+    const resultat = this.resultatCreation();
+    this._dialogRef.close(resultat ? { action: 'cree', item: resultat } : undefined);
+  }
+
+  async copierMotDePasse(): Promise<void> {
+    const motDePasse = this.resultatCreation()?.adminMotDePasseTemporaire;
+    if (!motDePasse) return;
+
+    try {
+      await navigator.clipboard.writeText(motDePasse);
+      this.motDePasseCopie.set(true);
+    } catch {
+      this.motDePasseCopie.set(false);
+    }
   }
 
   soumettre(): void {
@@ -172,7 +228,7 @@ export class EtablissementFormDialogComponent implements OnInit {
         error: (err) => {
           this.isSubmitting.set(false);
           this.messageErreur.set(
-            err?.error?.message || "Erreur lors de la modification de l'établissement.",
+            extraireErreurMsg(err, "Erreur lors de la modification de l'établissement."),
           );
         },
       });
@@ -191,17 +247,23 @@ export class EtablissementFormDialogComponent implements OnInit {
         siteWeb: ouNull(v.siteWeb),
         description: ouNull(v.description),
         statut: v.statut || 'actif',
+        // Obligatoires côté backend en création (CreateEtablissementValidator)
+        adminEmail: v.adminEmail.trim(),
+        adminNomComplet: v.adminNomComplet.trim(),
+        adminTelephone: ouNull(v.adminTelephone),
       };
 
       this._service.creer(payload).subscribe({
         next: (cree) => {
           this.isSubmitting.set(false);
-          this._dialogRef.close({ action: 'cree', item: cree });
+          // Le mot de passe temporaire généré par le backend est affiché
+          // une seule fois, dans cet écran de confirmation.
+          this.resultatCreation.set(cree);
         },
         error: (err) => {
           this.isSubmitting.set(false);
           this.messageErreur.set(
-            err?.error?.message || "Erreur lors de la création de l'établissement.",
+            extraireErreurMsg(err, "Erreur lors de la création de l'établissement."),
           );
         },
       });

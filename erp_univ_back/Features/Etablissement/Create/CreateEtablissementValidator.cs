@@ -68,5 +68,21 @@ public class CreateEtablissementValidator : AbstractValidator<CreateEtablissemen
 
         RuleFor(x => x.Statut)
             .IsInEnum().WithMessage("Le statut de l'établissement n'est pas valide.");
+
+        // --- Compte administrateur initial ---
+        RuleFor(x => x.AdminEmail)
+            .NotEmpty().WithMessage("L'email de l'administrateur est obligatoire.")
+            .MaximumLength(100).WithMessage("L'email de l'administrateur ne peut pas dépasser 100 caractères.")
+            .EmailAddress().WithMessage("L'email de l'administrateur n'est pas valide.");
+
+        RuleFor(x => x.AdminNomComplet)
+            .NotEmpty().WithMessage("Le nom complet de l'administrateur est obligatoire.")
+            .MaximumLength(150).WithMessage("Le nom complet de l'administrateur ne peut pas dépasser 150 caractères.");
+
+        RuleFor(x => x.AdminTelephone)
+            .MaximumLength(20).WithMessage("Le téléphone de l'administrateur ne peut pas dépasser 20 caractères.")
+            .Matches(@"^\+?[0-9 ]{8,20}$")
+            .WithMessage("Le téléphone de l'administrateur doit contenir uniquement des chiffres et des espaces (avec un '+' possible au début).")
+            .When(x => !string.IsNullOrWhiteSpace(x.AdminTelephone));
     }
 }

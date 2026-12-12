@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideAward,
@@ -12,12 +12,14 @@ import {
   lucideLayoutDashboard,
   lucideLogOut,
   lucideReceipt,
-  lucideSettings,
   lucideUserCheck,
   lucideUserPlus,
   lucideUsers
 } from '@ng-icons/lucide';
+import { HlmDialogService } from '@spartan-ng/helm/dialog';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
+import { AuthService } from '../../core/services/auth.service';
+import { LogoutConfirmationDialogComponent } from './components/logout-confirmation-dialog/logout-confirmation-dialog.component';
 
 export interface NavItem {
   readonly label: string;
@@ -53,7 +55,6 @@ export interface NavSection {
       lucideCreditCard,
       lucideReceipt,
       lucideCircleUser,
-      lucideSettings,
       lucideLogOut
     })
   ],
@@ -61,6 +62,14 @@ export interface NavSection {
   templateUrl: './side-bar.component.html'
 })
 export class SideBarComponent {
+  private readonly _authService = inject(AuthService);
+  private readonly _router = inject(Router);
+  private readonly _dialogService = inject(HlmDialogService);
+
+  readonly nomAffichage = this._authService.nomAffichage;
+  readonly initiales = this._authService.initiales;
+  readonly libelleRole = this._authService.libelleRole;
+
   readonly navSections = signal<readonly NavSection[]>([
     {
       title: 'Vue Générale',
@@ -93,4 +102,18 @@ export class SideBarComponent {
       ]
     }
   ]);
+
+  seDeconnecter(): void {
+    const ref = this._dialogService.open(LogoutConfirmationDialogComponent, {
+      context: { nomAffichage: this._authService.nomAffichage() },
+      contentClass: 'sm:max-w-sm',
+    });
+
+    ref.closed$.subscribe((res: any) => {
+      if (res?.action === 'confirme') {
+        this._authService.deconnexion();
+        void this._router.navigate(['/login']);
+      }
+    });
+  }
 }

@@ -1,0 +1,198 @@
+<div class="min-h-screen w-full bg-background lg:grid lg:grid-cols-2">
+  <!-- ======================================================== -->
+  <!-- Panneau institutionnel (desktop)                         -->
+  <!-- ======================================================== -->
+  <aside
+    class="relative hidden overflow-hidden bg-[#172554] px-10 py-12 text-white lg:flex lg:flex-col lg:justify-between"
+  >
+    <div class="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-white/5"></div>
+    <div class="pointer-events-none absolute -bottom-32 -left-24 size-96 rounded-full bg-white/5"></div>
+
+    <!-- Marque -->
+    <div class="relative flex items-center gap-3">
+      <div
+        class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/10 ring-1 ring-white/15"
+      >
+        <ng-icon name="lucideGraduationCap" size="1.25rem" />
+      </div>
+      <div class="leading-tight">
+        <p class="text-sm font-bold tracking-wide">ERP Universitaire</p>
+        <p class="text-[11px] text-white/60">Système de gestion intégré</p>
+      </div>
+    </div>
+
+    <!-- Message -->
+    <div class="relative max-w-md space-y-6">
+      <span
+        class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white/80 ring-1 ring-white/10"
+      >
+        <span class="size-1.5 rounded-full bg-emerald-400"></span>
+        Plateforme multi-tenant sécurisée
+      </span>
+
+      <div class="space-y-3">
+        <h1 class="text-3xl font-bold leading-tight">
+          Pilotez votre établissement, simplement.
+        </h1>
+        <p class="text-sm leading-relaxed text-white/70">
+          Années académiques, scolarité, personnel et finances réunis dans une plateforme
+          unique, sécurisée et adaptée à chaque établissement.
+        </p>
+      </div>
+
+      <ul class="space-y-3 text-sm text-white/80">
+        <li class="flex items-start gap-2.5">
+          <ng-icon name="lucideCalendar" class="mt-0.5 shrink-0 text-emerald-300" size="1rem" />
+          <span>Gestion des années académiques et des périodes d'inscription.</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <ng-icon name="lucideUsers" class="mt-0.5 shrink-0 text-emerald-300" size="1rem" />
+          <span>Étudiants, professeurs et personnel administratif centralisés.</span>
+        </li>
+        <li class="flex items-start gap-2.5">
+          <ng-icon
+            name="lucideCheckCircle2"
+            class="mt-0.5 shrink-0 text-emerald-300"
+            size="1rem"
+          />
+          <span>Accès sécurisé selon le rôle et l'établissement de chaque utilisateur.</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Pied -->
+    <p class="relative text-[11px] text-white/50">
+      © {{ anneeCourante }} ERP Universitaire. Tous droits réservés.
+    </p>
+  </aside>
+
+  <!-- ======================================================== -->
+  <!-- Formulaire de connexion                                   -->
+  <!-- ======================================================== -->
+  <main class="flex min-h-screen items-center justify-center px-4 py-10 sm:px-6">
+    <div class="w-full max-w-sm">
+      <!-- Marque (mobile) -->
+      <div class="mb-8 flex flex-col items-center gap-2 text-center lg:hidden">
+        <div
+          class="flex size-11 items-center justify-center rounded-lg bg-primary text-primary-foreground"
+        >
+          <ng-icon name="lucideGraduationCap" size="1.35rem" />
+        </div>
+        <div class="leading-tight">
+          <p class="text-sm font-bold text-foreground">ERP Universitaire</p>
+          <p class="text-[11px] text-muted-foreground">Système de gestion intégré</p>
+        </div>
+      </div>
+
+      <div hlmCard class="w-full py-8 px-4">
+        <div hlmCardHeader>
+          <h2 hlmCardTitle class="text-xl">Connexion</h2>
+          <p hlmCardDescription>Accédez à votre espace de gestion.</p>
+        </div>
+
+        <div hlmCardContent class="space-y-4">
+          @if (loginState.error(); as erreur) {
+            <div
+              class="flex items-start gap-2 rounded-sm border border-destructive/20 bg-destructive/10 p-3 text-xs font-medium text-destructive"
+              role="alert"
+            >
+              <ng-icon name="lucideAlertCircle" class="mt-px shrink-0" size="0.95rem" />
+              <span>{{ erreur }}</span>
+            </div>
+          }
+
+          <form [formGroup]="form" (ngSubmit)="soumettre()" class="space-y-4" novalidate>
+            <!-- Identifiant -->
+            <div class="space-y-1.5">
+              <label for="identifiant" class="block text-xs font-medium text-foreground">
+                Identifiant <span class="text-destructive">*</span>
+              </label>
+              <div class="relative">
+                <ng-icon
+                  name="lucideMail"
+                  class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+                  size="0.95rem"
+                />
+                <input
+                  id="identifiant"
+                  hlmInput
+                  type="text"
+                  formControlName="identifiant"
+                  autocomplete="username"
+                  placeholder="Email ou matricule"
+                  class="w-full pl-8"
+                />
+              </div>
+              @if (champInvalide('identifiant')) {
+                <span class="text-[11px] text-destructive">
+                  L'identifiant est obligatoire.
+                </span>
+              }
+            </div>
+
+            <!-- Mot de passe -->
+            <div class="space-y-1.5">
+              <label for="motDePasse" class="block text-xs font-medium text-foreground">
+                Mot de passe <span class="text-destructive">*</span>
+              </label>
+              <div class="relative">
+                <ng-icon
+                  name="lucideLock"
+                  class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+                  size="0.95rem"
+                />
+                <input
+                  id="motDePasse"
+                  hlmInput
+                  [type]="afficherMotDePasse() ? 'text' : 'password'"
+                  formControlName="motDePasse"
+                  autocomplete="current-password"
+                  placeholder="Votre mot de passe"
+                  class="w-full pl-8 pr-10"
+                />
+                <button
+                  type="button"
+                  (click)="basculerMotDePasse()"
+                  [attr.aria-label]="
+                    afficherMotDePasse() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
+                  "
+                  class="absolute right-1 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                >
+                  <ng-icon
+                    [name]="afficherMotDePasse() ? 'lucideEyeOff' : 'lucideEye'"
+                    size="0.95rem"
+                  />
+                </button>
+              </div>
+              @if (champInvalide('motDePasse')) {
+                <span class="text-[11px] text-destructive">
+                  Le mot de passe est obligatoire.
+                </span>
+              }
+            </div>
+
+            <!-- Soumission -->
+            <button
+              hlmBtn
+              type="submit"
+              class="w-full"
+              [disabled]="loginState.loading()"
+            >
+              @if (loginState.loading()) {
+                <ng-icon name="lucideLoader2" class="animate-spin" size="0.95rem" />
+                <span>Connexion en cours...</span>
+              } @else {
+                <ng-icon name="lucideLogIn" size="0.95rem" />
+                <span>Se connecter</span>
+              }
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <p class="mt-6 text-center text-[11px] leading-relaxed text-muted-foreground">
+        Un problème d'accès ? Contactez l'administrateur de votre établissement.
+      </p>
+    </div>
+  </main>
+</div>

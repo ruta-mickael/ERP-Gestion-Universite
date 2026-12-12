@@ -1,0 +1,39 @@
+<!-- ======================================================== -->
+<!-- MODALE CONFIRMATION DÉCONNEXION (HlmDialogService)       -->
+<!-- ======================================================== -->
+<div class="space-y-4">
+  <!-- En-tête -->
+  <div hlmDialogHeader class="space-y-2">
+    <div class="flex items-center gap-3">
+      <div
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-primary/20 bg-primary/10 text-primary"
+      >
+        <ng-icon name="lucideLogOut" size="1.2rem" />
+      </div>
+      <div>
+        <h3 hlmDialogTitle class="text-base font-semibold text-foreground">Se déconnecter ?</h3>
+        <p class="text-xs text-muted-foreground">Confirmation de déconnexion</p>
+      </div>
+    </div>
+  </div>
+
+  <p hlmDialogDescription class="text-xs leading-relaxed text-muted-foreground">
+    @if (nomAffichage) {
+      Voulez-vous vraiment vous déconnecter,
+      <strong class="font-semibold text-foreground">{{ nomAffichage }}</strong> ?
+    } @else {
+      Voulez-vous vraiment vous déconnecter ?
+    }
+    Votre session sera fermée sur cet appareil et vous devrez vous reconnecter pour accéder
+    à l'application.
+  </p>
+
+  <!-- Actions -->
+  <div hlmDialogFooter class="flex items-center justify-end gap-2 border-t border-border pt-3">
+    <button hlmBtn variant="outline" size="sm" type="button" (click)="annuler()">Annuler</button>
+    <button hlmBtn size="sm" type="button" (click)="confirmer()" class="gap-1.5 font-medium">
+      <ng-icon name="lucideLogOut" size="0.95rem" />
+      <span>Se déconnecter</span>
+    </button>
+  </div>
+</div>

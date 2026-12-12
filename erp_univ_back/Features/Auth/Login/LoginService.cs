@@ -42,7 +42,7 @@ public class LoginService(
         var identifiant = request.Identifiant.Trim();
 
         // Message générique : ne jamais révéler si le compte existe.
-        var utilisateur = await TrouverUtilisateurAsync(identifiant, ct) ?? throw new UnauthorizedException("Identifiants invalides.");
+        var utilisateur = await TrouverUtilisateurAsync(identifiant, ct) ?? throw new UnauthorizedException("Identification echoué");
 
         var resultat = await _signInManager.CheckPasswordSignInAsync(
             utilisateur,

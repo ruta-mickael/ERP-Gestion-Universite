@@ -15,7 +15,12 @@ public record CreateEtablissementRequest(
     string? SiteWeb = null,
     string? Logo = null,
     string? Description = null,
-    StatusEtablissement Statut = StatusEtablissement.Actif
+    StatusEtablissement Statut = StatusEtablissement.Actif,
+
+    // Compte administrateur créé en même temps que l'établissement.
+    string? AdminEmail = null,
+    string? AdminNomComplet = null,
+    string? AdminTelephone = null
 );
 
 public record CreateEtablissementResponse(
@@ -35,5 +40,11 @@ public record CreateEtablissementResponse(
     TypeEtablissement Type,
     StatusEtablissement Statut,
     DateTime DateCreation,
-    DateTime DateModification
+    DateTime DateModification,
+
+    // Renseignés lors de la création du premier administrateur.
+    // Le mot de passe temporaire n'est visible qu'une seule fois.
+    Guid? AdminId = null,
+    string? AdminEmail = null,
+    string? AdminMotDePasseTemporaire = null
 );

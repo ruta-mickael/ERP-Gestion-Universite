@@ -1,63 +1,76 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { TenantInfo } from '../models/tenant.model';
+import { AuthService } from './auth.service';
 
-const STORAGE_KEY = 'erp_univ_tenant_id';
+const STORAGE_KEY = 'erp_univ_tenant_selection';
 
-export const ETABLISSEMENTS_PAR_DEFAUT: TenantInfo[] = [
-  {
-    id: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
-    nom: 'Université Polytechnique d\'Antananarivo',
-    code: 'UPA'
-  },
-  {
-    id: '7bb2b168-984b-4ec5-8576-9c48b5936781',
-    nom: 'Faculté des Sciences & Technologies',
-    code: 'FST'
-  },
-  {
-    id: 'c8e47e33-78f9-4b16-8314-d8bc78b7b252',
-    nom: 'Institut Supérieur de Management',
-    code: 'ISM'
-  }
-];
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class TenantService {
-  readonly etablissementsDisponibles = signal<TenantInfo[]>(ETABLISSEMENTS_PAR_DEFAUT);
-  private readonly _etablissementActifId = signal<string>(this.recupererTenantInitial());
+  private readonly _authService = inject(AuthService);
 
-  readonly etablissementActif = computed(() => {
-    const id = this._etablissementActifId();
-    const found = this.etablissementsDisponibles().find(e => e.id.toLowerCase() === id.toLowerCase());
-    return found ?? {
-      id,
-      nom: 'Établissement Personnalisé',
-      code: 'CUSTOM'
-    };
+  readonly etablissementsDisponibles = signal<TenantInfo[]>([]);
+  private readonly _etablissementSelectionneId = signal<string | null>(
+    this.recupererSelection(),
+  );
+
+  readonly estSelectionnable = computed(() => this._authService.estSuperAdmin());
+
+  readonly etablissementActifId = computed<string | null>(() => {
+    const idDepuisCompte = this._authService.etablissementId();
+    if (idDepuisCompte) return idDepuisCompte;
+
+    return this._authService.estSuperAdmin() ? this._etablissementSelectionneId() : null;
   });
 
-  readonly etablissementActifId = computed(() => this.etablissementActif().id);
-  readonly etablissementNom = computed(() => this.etablissementActif().nom);
+  readonly etablissementActif = computed<TenantInfo | null>(() => {
+    const id = this.etablissementActifId();
+    if (!id) return null;
 
-  changerEtablissement(tenantId: string): void {
-    if (!tenantId) return;
-    this._etablissementActifId.set(tenantId);
+    const connu = this.etablissementsDisponibles().find(
+      (etablissement) => etablissement.id.toLowerCase() === id.toLowerCase(),
+    );
+
+    return connu ?? { id, nom: 'Établissement sélectionné', code: '—' };
+  });
+
+  readonly etablissementNom = computed(
+    () => this.etablissementActif()?.nom ?? 'Aucun établissement sélectionné',
+  );
+
+  /**
+   * Alimenté plus tard par la liste réelle des établissements.
+   */
+  definirEtablissementsDisponibles(etablissements: TenantInfo[]): void {
+    this.etablissementsDisponibles.set(etablissements);
+  }
+
+  /**
+   * Réservé au SuperAdmin : un utilisateur d'établissement ne peut pas changer de tenant.
+   */
+  changerEtablissement(etablissementId: string | null): void {
+    if (!this._authService.estSuperAdmin()) return;
+
+    this._etablissementSelectionneId.set(etablissementId);
+
     try {
-      localStorage.setItem(STORAGE_KEY, tenantId);
+      if (etablissementId) {
+        localStorage.setItem(STORAGE_KEY, etablissementId);
+      } else {
+        localStorage.removeItem(STORAGE_KEY);
+      }
     } catch {
-      // Ignoré
+      // Stockage indisponible : la sélection reste valable pour la session.
     }
   }
 
-  private recupererTenantInitial(): string {
+  private recupererSelection(): string | null {
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) return stored;
+      return localStorage.getItem(STORAGE_KEY);
     } catch {
-      // Ignoré
+      return null;
     }
-    return ETABLISSEMENTS_PAR_DEFAUT[0].id;
   }
 }
