@@ -1,9 +1,12 @@
 namespace erp_univ_back.Features.AnneeAcademique.GetActive;
 
+using erp_univ_back.Features.Utilisateur.Config;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
 [Route("api/annees-academiques")]
+[Authorize(Policy = AuthorizationPolicies.GestionScolarite)]
 public class GetActiveAnneeAcademiqueController(IGetActiveAnneeAcademiqueService _service) : ControllerBase
 {
     [HttpGet("active")]

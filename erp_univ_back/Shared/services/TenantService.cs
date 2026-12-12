@@ -29,7 +29,9 @@ public class TenantService : ITenantService
     {
         if (!EtablissementId.HasValue || EtablissementId.Value == Guid.Empty)
         {
-            throw new UnauthorizedException("Aucun établissement n'a été défini dans le contexte de la requête.");
+            // Contexte manquant, pas un échec d'authentification : 400 (et non 401)
+            // pour ne pas déclencher une déconnexion côté front.
+            throw new BadRequestException("Aucun établissement n'a été défini dans le contexte de la requête.");
         }
 
         return EtablissementId.Value;

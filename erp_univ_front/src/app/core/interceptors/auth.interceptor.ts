@@ -6,10 +6,6 @@ import { AuthService } from '../services/auth.service';
 
 const CHEMIN_LOGIN = '/auth/login';
 
-/**
- * Ajoute le jeton JWT aux appels API et gère l'expiration de la session
- * (401 → déconnexion + retour sur la page de connexion).
- */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const router = inject(Router);
@@ -23,7 +19,14 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(requete).pipe(
     catchError((erreur: unknown) => {
-      if (erreur instanceof HttpErrorResponse && erreur.status === 401 && !estRequeteLogin) {
+      const est401Metier = erreur instanceof HttpErrorResponse && !!erreur.error?.detail;
+
+      if (
+        erreur instanceof HttpErrorResponse &&
+        erreur.status === 401 &&
+        !estRequeteLogin &&
+        !est401Metier
+      ) {
         authService.deconnexion();
 
         if (!router.url.startsWith('/login')) {

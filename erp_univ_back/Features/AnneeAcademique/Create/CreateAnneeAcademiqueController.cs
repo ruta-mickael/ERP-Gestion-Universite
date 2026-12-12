@@ -1,9 +1,12 @@
 namespace erp_univ_back.Features.AnneeAcademique.Create;
 
+using erp_univ_back.Features.Utilisateur.Config;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
 [Route("api/annees-academiques")]
+[Authorize(Policy = AuthorizationPolicies.GestionScolarite)]
 public class CreateAnneeAcademiqueController(ICreateAnneeAcademiqueService _service) : ControllerBase
 {
     [HttpPost]
